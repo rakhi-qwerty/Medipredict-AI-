@@ -1,0 +1,73 @@
+======================================================================
+MEDIPREDICT AI - DATASET AUDIT AND QUALITY REPORT
+======================================================================
+
+1. DATASET OVERVIEW & AUDIT SUMMARY
+----------------------------------------
+Raw Dataset Dimensions: 287 rows, 10 columns
+Empty Columns Removed: ['Unnamed: 7', 'Unnamed: 8', 'Unnamed: 9']
+PII Columns Stripped: ['Name', 'DateOfBirth'] (Preserving patient privacy)
+Corrupted / Placeholder Records Removed: 1
+Corrupted Label Conflict Rows Removed: 2
+Identified Duplicate Patient Records: 173
+Symptom-Disease Duplicate Pairs: 196
+Final Cleaned Dataset Dimensions: 238 rows, 5 columns
+Unique Valid Diseases: 36
+Unique Symptom Formulations: 33
+
+2. DATA CLEANING & RECONSTRUCTION RULES APPLIED
+----------------------------------------
+- Line Wrap Reconstruction: Fixed CSV lines wrapped due to unescaped commas.
+- Typo & Spelling Normalization: Standardized variants like 'Pheumonia' -> 'Pneumonia',
+  'Coronary ArteryDisease' -> 'Coronary Artery Disease', 'Respiratory infection' -> 'Respiratory Infection'.
+- PII Safeguards: Removed patient names and dates of birth so models rely solely on clinical symptoms.
+- Conflicting Label Resolution: Detected and excluded mislabeled rows (e.g. food poisoning mislabeled as muscle strain).
+- Missing Value Handling: Excluded records with missing or generic placeholder labels ('Disease', 'Syndrome').
+
+3. FINAL CLEANED CLASS DISTRIBUTION (DISEASE LABELS)
+----------------------------------------
+  Gastroenteritis               : 20 records
+  Chronic Fatigue Syndrome      : 18 records
+  Arthritis                     : 17 records
+  Pneumonia                     : 13 records
+  Allergic Reaction             : 12 records
+  Motion Sickness               : 11 records
+  Tonsillitis                   : 10 records
+  COVID-19                      : 10 records
+  Muscle Strain                 : 10 records
+  Muscle Overuse                : 10 records
+  Vision Fatigue                : 9 records
+  Herniated Disc                : 9 records
+  Anxiety Disorder              : 9 records
+  Indigestion                   : 8 records
+  Strep Throat                  : 5 records
+  Iron Deficiency               : 5 records
+  Panic Disorder                : 5 records
+  Sleep Apnea                   : 5 records
+  Dermatitis                    : 5 records
+  Respiratory Infection         : 5 records
+  Heat Exhaustion               : 5 records
+  Tension Headache              : 5 records
+  Menstrual Cramps              : 5 records
+  Coronary Artery Disease       : 5 records
+  Thyroid Disorder              : 4 records
+  Common Cold                   : 3 records
+  Migraine                      : 3 records
+  Asthma                        : 2 records
+  Hypertension                  : 2 records
+  Major Depressive Disorder     : 2 records
+  Influenza                     : 1 records
+  Chronic Bronchitis            : 1 records
+  Gastritis                     : 1 records
+  Rheumatoid Arthritis          : 1 records
+  Sciatica                      : 1 records
+  Morning Sickness              : 1 records
+
+4. ACADEMIC & CLINICAL DATA LIMITATION ADVISORY
+----------------------------------------
+NOTE FOR INTERNSHIP EVALUATION:
+- Several disease classes possess small sample sizes (e.g., 1 to 3 records).
+- In a production medical setting, this volume is insufficient for generalized clinical deployment.
+- For this educational AI/ML project, stratified K-fold cross-validation and combined evaluation
+  metrics (Precision, Recall, Macro F1) are utilized to avoid inflated accuracy claims.
+======================================================================

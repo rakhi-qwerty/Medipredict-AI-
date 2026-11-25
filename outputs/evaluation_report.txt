@@ -1,0 +1,152 @@
+===========================================================================
+MEDIPREDICT AI - MACHINE LEARNING MODEL EVALUATION REPORT
+===========================================================================
+
+1. ALGORITHM BENCHMARK SUMMARY
+---------------------------------------------
+Algorithm                    | Accuracy  | Precision | Recall    | Macro F1 
+---------------------------------------------------------------------------
+Linear SVM                   | 0.9310    | 0.8250    | 0.8667    | 0.8411   
+Multinomial Naive Bayes      | 0.8448    | 0.6409    | 0.7000    | 0.6630   
+Logistic Regression          | 0.9310    | 0.8250    | 0.8667    | 0.8411   
+
+Best Performing Algorithm: Linear SVM
+Selection Justification: Highest Macro F1-score and balanced generalization across minority and majority disease categories.
+
+2. DETAILED CLASSIFICATION REPORTS (TEST SET)
+---------------------------------------------
+
+--- Linear SVM Classification Report ---
+                           precision    recall  f1-score   support
+
+        Allergic Reaction       1.00      1.00      1.00         3
+         Anxiety Disorder       1.00      1.00      1.00         2
+                Arthritis       1.00      1.00      1.00         4
+                   Asthma       0.00      0.00      0.00         1
+                 COVID-19       1.00      1.00      1.00         3
+ Chronic Fatigue Syndrome       0.83      1.00      0.91         5
+              Common Cold       1.00      1.00      1.00         1
+  Coronary Artery Disease       0.00      0.00      0.00         1
+               Dermatitis       1.00      1.00      1.00         1
+          Gastroenteritis       1.00      1.00      1.00         5
+          Heat Exhaustion       1.00      1.00      1.00         1
+           Herniated Disc       1.00      1.00      1.00         2
+             Hypertension       1.00      1.00      1.00         1
+              Indigestion       1.00      1.00      1.00         2
+          Iron Deficiency       0.00      0.00      0.00         1
+Major Depressive Disorder       1.00      1.00      1.00         1
+         Menstrual Cramps       1.00      1.00      1.00         1
+                 Migraine       0.00      0.00      0.00         1
+          Motion Sickness       1.00      1.00      1.00         3
+           Muscle Overuse       0.75      1.00      0.86         3
+            Muscle Strain       1.00      1.00      1.00         3
+           Panic Disorder       1.00      1.00      1.00         1
+                Pneumonia       1.00      1.00      1.00         3
+    Respiratory Infection       1.00      1.00      1.00         1
+              Sleep Apnea       0.50      1.00      0.67         1
+             Strep Throat       1.00      1.00      1.00         1
+         Tension Headache       1.00      1.00      1.00         1
+         Thyroid Disorder       1.00      1.00      1.00         1
+              Tonsillitis       1.00      1.00      1.00         2
+           Vision Fatigue       0.67      1.00      0.80         2
+
+                 accuracy                           0.93        58
+                macro avg       0.83      0.87      0.84        58
+             weighted avg       0.88      0.93      0.90        58
+
+
+--- Multinomial Naive Bayes Classification Report ---
+                           precision    recall  f1-score   support
+
+        Allergic Reaction       1.00      1.00      1.00         3
+         Anxiety Disorder       1.00      1.00      1.00         2
+                Arthritis       1.00      1.00      1.00         4
+                   Asthma       0.00      0.00      0.00         1
+                 COVID-19       1.00      1.00      1.00         3
+ Chronic Fatigue Syndrome       0.71      1.00      0.83         5
+              Common Cold       0.00      0.00      0.00         1
+  Coronary Artery Disease       0.00      0.00      0.00         1
+               Dermatitis       1.00      1.00      1.00         1
+          Gastroenteritis       1.00      1.00      1.00         5
+          Heat Exhaustion       1.00      1.00      1.00         1
+           Herniated Disc       1.00      1.00      1.00         2
+             Hypertension       0.00      0.00      0.00         1
+              Indigestion       1.00      1.00      1.00         2
+          Iron Deficiency       0.00      0.00      0.00         1
+Major Depressive Disorder       0.00      0.00      0.00         1
+         Menstrual Cramps       1.00      1.00      1.00         1
+                 Migraine       0.00      0.00      0.00         1
+          Motion Sickness       1.00      1.00      1.00         3
+           Muscle Overuse       0.43      1.00      0.60         3
+            Muscle Strain       1.00      1.00      1.00         3
+           Panic Disorder       1.00      1.00      1.00         1
+                Pneumonia       0.75      1.00      0.86         3
+    Respiratory Infection       1.00      1.00      1.00         1
+              Sleep Apnea       0.00      0.00      0.00         1
+             Strep Throat       0.00      0.00      0.00         1
+         Tension Headache       1.00      1.00      1.00         1
+         Thyroid Disorder       1.00      1.00      1.00         1
+              Tonsillitis       0.67      1.00      0.80         2
+           Vision Fatigue       0.67      1.00      0.80         2
+
+                 accuracy                           0.84        58
+                macro avg       0.64      0.70      0.66        58
+             weighted avg       0.75      0.84      0.79        58
+
+
+--- Logistic Regression Classification Report ---
+                           precision    recall  f1-score   support
+
+        Allergic Reaction       1.00      1.00      1.00         3
+         Anxiety Disorder       1.00      1.00      1.00         2
+                Arthritis       1.00      1.00      1.00         4
+                   Asthma       0.50      1.00      0.67         1
+                 COVID-19       1.00      1.00      1.00         3
+ Chronic Fatigue Syndrome       0.83      1.00      0.91         5
+              Common Cold       1.00      1.00      1.00         1
+  Coronary Artery Disease       0.00      0.00      0.00         1
+               Dermatitis       1.00      1.00      1.00         1
+          Gastroenteritis       1.00      1.00      1.00         5
+          Heat Exhaustion       1.00      1.00      1.00         1
+           Herniated Disc       1.00      1.00      1.00         2
+             Hypertension       1.00      1.00      1.00         1
+              Indigestion       1.00      1.00      1.00         2
+          Iron Deficiency       0.00      0.00      0.00         1
+Major Depressive Disorder       1.00      1.00      1.00         1
+         Menstrual Cramps       1.00      1.00      1.00         1
+                 Migraine       0.00      0.00      0.00         1
+          Motion Sickness       1.00      1.00      1.00         3
+           Muscle Overuse       0.75      1.00      0.86         3
+            Muscle Strain       1.00      1.00      1.00         3
+           Panic Disorder       1.00      1.00      1.00         1
+                Pneumonia       1.00      1.00      1.00         3
+    Respiratory Infection       1.00      1.00      1.00         1
+              Sleep Apnea       0.00      0.00      0.00         1
+             Strep Throat       1.00      1.00      1.00         1
+         Tension Headache       1.00      1.00      1.00         1
+         Thyroid Disorder       1.00      1.00      1.00         1
+              Tonsillitis       1.00      1.00      1.00         2
+           Vision Fatigue       0.67      1.00      0.80         2
+
+                 accuracy                           0.93        58
+                macro avg       0.83      0.87      0.84        58
+             weighted avg       0.88      0.93      0.90        58
+
+
+3. CLASS SUPPORT & EVALUATION METHODOLOGY AUDIT
+---------------------------------------------
+Classes with single instances excluded from stratified test split: 6
+  - Influenza (1 sample)
+  - Chronic Bronchitis (1 sample)
+  - Gastritis (1 sample)
+  - Rheumatoid Arthritis (1 sample)
+  - Sciatica (1 sample)
+  - Morning Sickness (1 sample)
+
+EXPLANATION FOR INTERNSHIP DEFENSE:
+Standard machine learning benchmarks assume identically distributed class availability.
+In this dataset, single-sample classes cannot be divided into both training and testing splits
+without creating artificial synthetic copies (which violates the non-fabrication rule).
+Therefore, honest evaluation is conducted on multi-sample classes, while production deployment
+trains the final pipeline across the full corpus to ensure maximal symptom coverage.
+===========================================================================

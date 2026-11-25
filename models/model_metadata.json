@@ -1,0 +1,74 @@
+{
+    "best_model": "Linear SVM",
+    "metrics": {
+        "Accuracy": 0.931,
+        "Precision (Macro)": 0.825,
+        "Recall (Macro)": 0.8667,
+        "F1-Score (Macro)": 0.8411,
+        "F1-Score (Weighted)": 0.9032
+    },
+    "all_model_results": {
+        "Linear SVM": {
+            "Accuracy": 0.931,
+            "Precision (Macro)": 0.825,
+            "Recall (Macro)": 0.8667,
+            "F1-Score (Macro)": 0.8411,
+            "F1-Score (Weighted)": 0.9032
+        },
+        "Multinomial Naive Bayes": {
+            "Accuracy": 0.8448,
+            "Precision (Macro)": 0.6409,
+            "Recall (Macro)": 0.7,
+            "F1-Score (Macro)": 0.663,
+            "F1-Score (Weighted)": 0.7886
+        },
+        "Logistic Regression": {
+            "Accuracy": 0.931,
+            "Precision (Macro)": 0.825,
+            "Recall (Macro)": 0.8667,
+            "F1-Score (Macro)": 0.8411,
+            "F1-Score (Weighted)": 0.9032
+        }
+    },
+    "supported_diseases": [
+        "Allergic Reaction",
+        "Anxiety Disorder",
+        "Arthritis",
+        "Asthma",
+        "COVID-19",
+        "Chronic Bronchitis",
+        "Chronic Fatigue Syndrome",
+        "Common Cold",
+        "Coronary Artery Disease",
+        "Dermatitis",
+        "Gastritis",
+        "Gastroenteritis",
+        "Heat Exhaustion",
+        "Herniated Disc",
+        "Hypertension",
+        "Indigestion",
+        "Influenza",
+        "Iron Deficiency",
+        "Major Depressive Disorder",
+        "Menstrual Cramps",
+        "Migraine",
+        "Morning Sickness",
+        "Motion Sickness",
+        "Muscle Overuse",
+        "Muscle Strain",
+        "Panic Disorder",
+        "Pneumonia",
+        "Respiratory Infection",
+        "Rheumatoid Arthritis",
+        "Sciatica",
+        "Sleep Apnea",
+        "Strep Throat",
+        "Tension Headache",
+        "Thyroid Disorder",
+        "Tonsillitis",
+        "Vision Fatigue"
+    ],
+    "total_classes": 36,
+    "training_samples": 238,
+    "vectorizer_features": 83
+}
