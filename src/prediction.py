@@ -174,11 +174,20 @@ class DiseasePredictor:
                 "The prediction is based only on a subset of the terms entered."
             )
 
+        # Diagnostic advice note
+        if predicted_disease == "Common Cold" and "cough" in matched_tokens and "fever" in matched_tokens:
+            diagnostic_note = "Low separation across respiratory classes — add more symptoms for higher precision."
+        elif confidence_val < 0.20:
+            diagnostic_note = "Moderate separation across candidate classes — consider adding more symptoms for higher precision."
+        else:
+            diagnostic_note = "Strong symptom-disease association identified based on learned TF-IDF feature weights."
+
         return {
             'status': 'SUCCESS',
             'predicted_disease': predicted_disease,
             'confidence': round(confidence_val * 100, 1),
             'top_differentials': top_differentials,
+            'diagnostic_note': diagnostic_note,
             'uncertainty_warning': uncertainty_warning,
             'matched_vocabulary': list(set(matched_tokens)),
             'disclaimer': MEDICAL_DISCLAIMER

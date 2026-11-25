@@ -2,12 +2,7 @@
 MediPredict AI - Web Application
 ---------------------------------
 Streamlit-based Clinical Symptom Classification & Disease Prediction System.
-Features:
-- Page 1: Home (Branding, Overview, Key Dataset Metrics, Workflow)
-- Page 2: Disease Prediction (Text & Multi-Select Input, Calibrated Probabilities, Uncertainty Warnings, Disclaimers)
-- Page 3: Data Analytics (Interactive Distribution, Top Symptoms, Quality Audit, Data Explorer)
-- Page 4: Model Performance (Algorithm Benchmarks, Metrics Table, Confusion Matrix, Model Justification)
-- Page 5: About Project (Architecture, Algorithms Explained for Mentor Defense, Limitations & Future Scope)
+Accurate visual recreation matching the reference healthcare dashboard interface.
 """
 
 import os
@@ -21,141 +16,295 @@ from src.prediction import DiseasePredictor, MEDICAL_DISCLAIMER
 
 # Page configuration
 st.set_page_config(
-    page_title="MediPredict AI - Symptom Analysis System",
+    page_title="MediPredict - Symptom Predictor",
     page_icon="🩺",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# Custom Healthcare Styling (Clean, Light Background, Teal & Slate Accents)
+# Custom Healthcare Dashboard Styling - Exact Color Palette & Typography
 st.markdown("""
 <style>
-    /* Main Background & Typography */
-    .main {
-        background-color: #f8fafc;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Google Fonts Import for Clean Inter Typography */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    /* Global App Background & Font */
+    html, body, .stApp {
+        background-color: #F5F9F7 !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        color: #0F172A !important;
     }
     
-    /* Header Card */
-    .header-card {
-        background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
-        padding: 2.2rem 2.5rem;
-        border-radius: 16px;
-        color: white;
-        margin-bottom: 2rem;
-        box-shadow: 0 4px 15px -1px rgba(15, 118, 110, 0.2);
-    }
-    .header-card h1 {
-        color: #ffffff !important;
-        font-weight: 800;
-        margin: 0;
-        font-size: 2.4rem;
-        letter-spacing: -0.5px;
-    }
-    .header-card p {
-        color: #e0f2fe;
-        font-size: 1.15rem;
-        margin-top: 0.5rem;
-        margin-bottom: 0;
+    /* Hide Default Streamlit Chrome & Completely Remove Sidebar */
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    [data-testid="stSidebar"], [data-testid="stSidebarCollapseButton"] {
+        display: none !important;
     }
     
-    /* Stat Cards */
-    .stat-card {
-        background-color: #ffffff;
-        padding: 1.4rem;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        border-top: 4px solid #0f766e;
-        text-align: center;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    /* Main Content Container Centering & Padding - Responsive 1100px Max-Width */
+    .block-container {
+        padding-top: 1.2rem !important;
+        padding-bottom: 2.5rem !important;
+        max-width: 1100px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        overflow-x: hidden !important;
     }
-    .stat-card h3 {
-        color: #64748b;
-        font-size: 0.9rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        margin: 0;
-        letter-spacing: 0.5px;
-    }
-    .stat-card p {
-        color: #0f172a;
-        font-size: 2.1rem;
-        font-weight: 800;
-        margin: 0.4rem 0 0 0;
+    @media (max-width: 1140px) {
+        .block-container {
+            max-width: 95% !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+        }
     }
 
-    /* Content Cards */
-    .content-box {
-        background: #ffffff;
-        padding: 1.6rem 2rem;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+    /* Streamlit Bordered Container Styling (White Cards with Subtle Grey Borders) */
+    [data-testid="stVerticalBlockBorderWrapper"] > div {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 22px 28px !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
     }
-    
-    /* Result Box */
-    .prediction-card {
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        border-left: 6px solid #16a34a;
-        padding: 1.5rem 1.8rem;
-        border-radius: 12px;
-        margin: 1.5rem 0;
+
+    /* Universal Anti-Black Theme Overrides for All Buttons & Pills */
+    button,
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-pills"] {
+        color: #334155 !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
     }
-    .prediction-title {
-        color: #15803d;
-        font-size: 0.95rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 0.3rem;
+
+    /* Prevent Pill Container Clipping & Ensure Horizontal Room */
+    [data-testid="stPills"] {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: center !important;
+        overflow: visible !important;
     }
-    .prediction-disease {
-        color: #166534;
-        font-size: 2.2rem;
-        font-weight: 800;
-        margin: 0;
+
+    /* Unselected Pill Buttons (Light grey background with subtle border, no text clipping) */
+    [data-testid="stBaseButton-pills"] {
+        background-color: #F8FAFC !important;
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #334155 !important;
+        border-radius: 9999px !important;
+        padding: 5px 16px !important;
+        font-size: 0.85rem !important;
+        font-weight: 500 !important;
+        box-shadow: none !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        flex-shrink: 0 !important;
+        transition: all 0.12s ease !important;
     }
-    
-    /* Disclaimer Card */
-    .disclaimer-card {
-        background: #fffbeb;
-        border: 1px solid #fef3c7;
-        border-left: 5px solid #d97706;
-        padding: 1.2rem 1.5rem;
-        border-radius: 10px;
-        margin-top: 1.8rem;
+    [data-testid="stBaseButton-pills"] p {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        font-size: 0.85rem !important;
     }
-    .disclaimer-card h4 {
-        color: #b45309;
-        margin: 0 0 0.4rem 0;
-        font-size: 1rem;
-        font-weight: 700;
+    [data-testid="stBaseButton-pills"]:hover {
+        background-color: #EEF2F6 !important;
+        background: #EEF2F6 !important;
+        border-color: #94A3B8 !important;
+        color: #0F172A !important;
     }
-    .disclaimer-card p {
-        color: #78350f;
-        margin: 0;
-        font-size: 0.9rem;
-        line-height: 1.5;
+
+    /* Selected Pill Buttons (Dark teal #006B63 background with white text) */
+    [data-testid="stBaseButton-pills"][aria-selected="true"],
+    [data-testid="stBaseButton-pills"][aria-checked="true"],
+    [data-testid="stBaseButton-pills"][aria-pressed="true"],
+    [data-testid="stBaseButton-pills"][data-selected="true"] {
+        background-color: #006B63 !important;
+        background: #006B63 !important;
+        border: 1px solid #006B63 !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
     }
-    
-    /* Pill Tag */
-    .badge {
-        display: inline-block;
-        padding: 0.25rem 0.65rem;
-        border-radius: 9999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        background-color: #e0f2fe;
-        color: #0369a1;
-        margin-right: 0.4rem;
-        margin-bottom: 0.4rem;
+    [data-testid="stBaseButton-pills"][aria-selected="true"] p,
+    [data-testid="stBaseButton-pills"][aria-checked="true"] p,
+    [data-testid="stBaseButton-pills"][aria-pressed="true"] p,
+    [data-testid="stBaseButton-pills"][data-selected="true"] p {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stBaseButton-pills"][aria-selected="true"]:hover,
+    [data-testid="stBaseButton-pills"][aria-checked="true"]:hover,
+    [data-testid="stBaseButton-pills"][aria-pressed="true"]:hover,
+    [data-testid="stBaseButton-pills"][data-selected="true"]:hover {
+        background-color: #00534C !important;
+        background: #00534C !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Primary Run Prediction Button (Dark Teal #006B63) */
+    button[data-testid="stBaseButton-primary"],
+    div[data-testid="stButton"].run-btn button {
+        background-color: #006B63 !important;
+        background: #006B63 !important;
+        border: 1px solid #006B63 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        padding: 9px 24px !important;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+        box-shadow: 0 1px 3px rgba(0, 107, 99, 0.25) !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        transition: all 0.15s ease !important;
+    }
+    button[data-testid="stBaseButton-primary"] p,
+    div[data-testid="stButton"].run-btn button p {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+    }
+    button[data-testid="stBaseButton-primary"]:hover,
+    div[data-testid="stButton"].run-btn button:hover {
+        background-color: #00534C !important;
+        background: #00534C !important;
+        border-color: #00534C !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 5px rgba(0, 107, 99, 0.35) !important;
+    }
+
+    /* Soft Secondary Buttons (Reset, Clear, Try Cases - No Text Truncation) */
+    div[data-testid="stButton"].soft-btn button,
+    div[data-testid="stButton"].try-pill button {
+        background-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #334155 !important;
+        border-radius: 9999px !important;
+        padding: 4px 14px !important;
+        font-size: 0.83rem !important;
+        font-weight: 500 !important;
+        height: auto !important;
+        min-height: 30px !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    div[data-testid="stButton"].soft-btn button p,
+    div[data-testid="stButton"].try-pill button p {
+        white-space: nowrap !important;
+        overflow: visible !important;
+        font-size: 0.83rem !important;
+    }
+    div[data-testid="stButton"].soft-btn button:hover,
+    div[data-testid="stButton"].try-pill button:hover {
+        background-color: #F1F5F4 !important;
+        background: #F1F5F4 !important;
+        border-color: #94A3B8 !important;
+        color: #0F172A !important;
+    }
+
+    /* Query Flex Row Container & Chips - Packed closely with 8px gap */
+    [data-testid="stColumn"] [data-testid="stHorizontalBlock"]:has(.query-chip-btn) {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    [data-testid="stColumn"] [data-testid="stHorizontalBlock"]:has(.query-chip-btn) > [data-testid="stColumn"] {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Query Symptom Chip with Remove (×) Button */
+    div[data-testid="stButton"].query-chip-btn {
+        width: auto !important;
+        display: inline-flex !important;
+    }
+    div[data-testid="stButton"].query-chip-btn button {
+        background-color: #F1F5F4 !important;
+        background: #F1F5F4 !important;
+        border: 1px solid #CBD5E1 !important;
+        color: #0F172A !important;
+        border-radius: 9999px !important;
+        padding: 2px 10px !important;
+        font-size: 0.82rem !important;
+        font-weight: 500 !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        width: auto !important;
+        box-shadow: none !important;
+        transition: all 0.15s ease !important;
+    }
+    div[data-testid="stButton"].query-chip-btn button p {
+        font-size: 0.82rem !important;
+        margin: 0 !important;
+        color: #0F172A !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    div[data-testid="stButton"].query-chip-btn button:hover {
+        background-color: #FEE2E2 !important;
+        background: #FEE2E2 !important;
+        border-color: #FCA5A5 !important;
+        color: #DC2626 !important;
+    }
+    div[data-testid="stButton"].query-chip-btn button:hover p {
+        color: #DC2626 !important;
+    }
+
+    /* Additional Notes Text Input */
+    div[data-testid="stTextInput"] input {
+        border-radius: 8px !important;
+        border: 1px solid #D1D5DB !important;
+        background-color: #F8FAFA !important;
+        font-size: 0.88rem !important;
+        padding: 9px 12px !important;
+        color: #0F172A !important;
+    }
+    div[data-testid="stTextInput"] input:focus {
+        border-color: #006B63 !important;
+        box-shadow: 0 0 0 1px #006B63 !important;
+        background-color: #FFFFFF !important;
+    }
+
+    /* Streamlit Tabs */
+    div[data-testid="stTabs"] button[role="tab"] {
+        background-color: transparent !important;
+        color: #475569 !important;
+        border: none !important;
+        font-weight: 500 !important;
+        font-size: 0.86rem !important;
+    }
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        color: #006B63 !important;
+        border-bottom: 2px solid #006B63 !important;
+        font-weight: 600 !important;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# Cache inference engine
+# Cache inference engine & artifacts
 @st.cache_resource
 def load_predictor():
     return DiseasePredictor()
@@ -177,444 +326,536 @@ predictor = load_predictor()
 df_clean = load_cleaned_data()
 model_meta = load_metadata()
 
-# Initialize session state for navigation
-if "page" not in st.session_state:
-    st.session_state.page = "🏠 Home"
+# Categorized clinical symptom lists
+SYMPTOM_CATEGORIES = {
+    "All": [
+        "Fever", "Cough", "Shortness of breath", "Sore throat", "Fatigue", "Chills",
+        "Headache", "Joint Pain", "Chest pain", "Dizziness", "Nausea", "Vomiting",
+        "Muscle Pain", "Back Pain", "Abdominal Pain", "Sneezing", "Skin Rash",
+        "Itching", "Blurred Vision", "Weakness", "Bloating", "Cramps", "Difficulty breathing"
+    ],
+    "Respiratory": [
+        "Fever", "Cough", "Shortness of breath", "Sore throat", "Chills", "Sneezing", "Difficulty breathing"
+    ],
+    "General": [
+        "Fatigue", "Weakness", "Dizziness", "Chills", "Fever", "Nausea", "Vomiting", "Sadness"
+    ],
+    "Pain": [
+        "Joint Pain", "Chest pain", "Back Pain", "Headache", "Stomach Pain", "Muscle Pain", "Abdominal Pain", "Cramps"
+    ]
+}
 
-# Sidebar Navigation
-with st.sidebar:
-    st.markdown("### 🏥 MediPredict AI")
-    st.caption("Smart Symptom Analysis System")
-    st.markdown("---")
+# Session State Initialization
+if "nav_page" not in st.session_state:
+    st.session_state.nav_page = "Predictor"
 
-    page_selection = st.radio(
-        "Navigation Menu",
-        [
-            "🏠 Home",
-            "🩺 Disease Prediction",
-            "📊 Data Analytics",
-            "📈 Model Performance",
-            "ℹ️ About Project"
-        ],
-        index=[
-            "🏠 Home",
-            "🩺 Disease Prediction",
-            "📊 Data Analytics",
-            "📈 Model Performance",
-            "ℹ️ About Project"
-        ].index(st.session_state.page)
-    )
-    st.session_state.page = page_selection
+if "selected_symptoms" not in st.session_state:
+    st.session_state.selected_symptoms = ["Fever", "Cough"]
 
-    st.markdown("---")
-    st.markdown("#### ⚙️ System Status")
-    if model_meta:
-        st.success(f"**Model Active:** {model_meta.get('best_model', 'Linear SVM')}")
-        st.info(f"**Indexed Classes:** {model_meta.get('total_classes', 36)} Diseases")
-        st.caption(f"**Validation Accuracy:** {model_meta.get('metrics', {}).get('Accuracy', 0.931) * 100:.1f}%")
-    else:
-        st.warning("Model metadata pending.")
+if "symptoms_version" not in st.session_state:
+    st.session_state.symptoms_version = 0
 
-    st.markdown("---")
-    st.caption("🛡️ **Educational Demonstration Tool**\nNot certified for medical diagnostics.")
+if "active_category" not in st.session_state:
+    st.session_state.active_category = "All"
+
+if "additional_notes" not in st.session_state:
+    st.session_state.additional_notes = ""
+
+if "prediction_result" not in st.session_state:
+    st.session_state.prediction_result = predictor.predict("Fever, Cough")
 
 
 # =====================================================================
-# PAGE 1: HOME
+# 1. TOP NAVBAR (Slim horizontal bar matching reference)
 # =====================================================================
-if st.session_state.page == "🏠 Home":
-    st.markdown("""
-    <div class="header-card">
-        <h1>MediPredict AI</h1>
-        <p>Machine Learning-Based Clinical Symptom Classification & Differential Diagnostic Analysis</p>
-    </div>
-    """, unsafe_allow_html=True)
+with st.container(border=True):
+    col_brand, col_nav, col_badge = st.columns([1.5, 4.8, 1.8], vertical_alignment="center")
 
-    # Key statistics row
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
+    with col_brand:
         st.markdown("""
-        <div class="stat-card">
-            <h3>Cleaned Records</h3>
-            <p>238</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c2:
-        st.markdown("""
-        <div class="stat-card">
-            <h3>Disease Categories</h3>
-            <p>36</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c3:
-        st.markdown("""
-        <div class="stat-card">
-            <h3>Test Accuracy</h3>
-            <p>93.1%</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with c4:
-        st.markdown("""
-        <div class="stat-card">
-            <h3>Best Classifier</h3>
-            <p style="font-size: 1.5rem; padding-top: 0.5rem;">Linear SVM</p>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; background-color: #006B63; border-radius: 7px; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    <line x1="12" y1="11" x2="12" y2="17"></line>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                </svg>
+            </div>
+            <span style="font-size: 1.18rem; font-weight: 800; color: #0F172A; letter-spacing: -0.3px;">MediPredict</span>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    col_left, col_right = st.columns([3, 2])
-
-    with col_left:
-        st.markdown("### 🎯 Project Overview")
-        st.write("""
-        **MediPredict AI** is a machine learning text-classification system designed to analyze patient-reported symptoms 
-        and predict the most probable disease categories based on patterns learned from clinical datasets.
-        
-        Built as an educational AI/ML project, it implements end-to-end data auditing, automated line-repair, 
-        TF-IDF unigram and bigram tokenization, model benchmarking across three supervised algorithms, 
-        and calibrated probability estimation with strict uncertainty diagnostics.
-        """)
-
-        st.markdown("### 🔬 How the Prediction Pipeline Works")
-        steps = [
-            ("1. Symptom Ingestion", "User submits clinical symptoms via free-text or structured multi-select dropdowns."),
-            ("2. TF-IDF Vectorization", "Text is tokenized, stop-words removed, and transformed into term-frequency inverse document frequency vectors."),
-            ("3. Model Inference", "The trained Linear Support Vector Classifier determines the separating hyperplane with maximum margin."),
-            ("4. Calibrated Confidence", "Softmax activation calculates probability distributions, ranking top-3 differential conditions and flagging uncertainties.")
-        ]
-        for title, desc in steps:
-            st.markdown(f"**{title}** — {desc}")
-
-        st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("🚀 Launch Symptom Analysis Engine", type="primary", use_container_width=True):
-            st.session_state.page = "🩺 Disease Prediction"
+    with col_nav:
+        nav_choice = st.pills(
+            "Navigation Bar",
+            options=["Overview", "Predictor", "Analytics", "Models", "About"],
+            default=st.session_state.nav_page,
+            key="main_top_nav",
+            label_visibility="collapsed"
+        )
+        if nav_choice != st.session_state.nav_page:
+            st.session_state.nav_page = nav_choice
             st.rerun()
 
-    with col_right:
-        st.markdown("### 📋 Core Features")
-        features = [
-            "✅ **Actual ML Engine:** Fully trained Scikit-learn pipelines (no hardcoded responses).",
-            "✅ **PII Stripping:** Automatically removes patient names and dates of birth to protect privacy.",
-            "✅ **Data Reconstruction:** Audits and resolves wrapped rows, malformed quotes, and spelling typos.",
-            "✅ **Three Algorithms Evaluated:** Linear SVM, Multinomial Naive Bayes, and Logistic Regression.",
-            "✅ **Calibrated Confidence:** Computes mathematical confidence scores and detects clinical overlap.",
-            "✅ **Uncertainty Guardrails:** Warns users if entered symptoms are unfamiliar or lack clear separation.",
-            "✅ **Ethical Compliance:** Educational disclaimers with zero automated medication prescription."
-        ]
-        for f in features:
-            st.markdown(f)
-
-        st.markdown("""
-        <div class="disclaimer-card">
-            <h4>⚠️ Academic Project Notice</h4>
-            <p>This software is built for educational demonstration and computer science diploma presentation. 
-            It is strictly prohibited from being utilized as an autonomous clinical diagnostic tool.</p>
+    with col_badge:
+        acc_str = f"{model_meta.get('metrics', {}).get('Accuracy', 0.931) * 100:.1f}%" if model_meta else "93.1%"
+        model_name = model_meta.get('best_model', 'Linear SVM') if model_meta else 'Linear SVM'
+        st.markdown(f"""
+        <div style="display: flex; justify-content: flex-end;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 9999px; font-size: 0.82rem; font-weight: 500; color: #334155; white-space: nowrap;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #10B981; display: inline-block;"></span>
+                <span>{model_name} · {acc_str}</span>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
+st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+
 
 # =====================================================================
-# PAGE 2: DISEASE PREDICTION
+# 2. PREDICTOR PAGE (Matches the Target Screenshot Exactly)
 # =====================================================================
-elif st.session_state.page == "🩺 Disease Prediction":
-    st.markdown("## 🩺 Symptom Analysis & Disease Category Prediction")
-    st.write("Enter clinical symptoms using free text, or select recognized symptoms from the clinical dictionary.")
+if st.session_state.nav_page == "Predictor":
 
-    # Two-column layout for input
-    col_input, col_info = st.columns([3, 2])
+    # --- Hero Header: Title & Try-Case Action Bar ---
+    col_hero_left, col_hero_right = st.columns([3.0, 2.8], vertical_alignment="center")
 
-    with col_input:
-        st.markdown("#### 1. Input Clinical Symptoms")
-        
-        # Multi-select options
-        known_symptoms = predictor.get_known_symptoms()
-        selected_symptoms = st.multiselect(
-            "Select Recognized Symptoms (Recommended for high precision):",
-            options=known_symptoms,
-            default=["Fever", "Cough"],
-            help="Choose one or more symptoms observed."
+    with col_hero_left:
+        st.markdown("""
+        <div>
+            <div style="font-size: 2rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.5px; line-height: 1.2;">Symptom Predictor</div>
+            <div style="font-size: 0.92rem; color: #64748B; margin-top: 5px; margin-bottom: 16px;">Select symptoms below and run prediction to view differential results.</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col_hero_right:
+        c_try_txt, c_t1, c_t2, c_t3 = st.columns([0.9, 1.8, 1.1, 1.1], vertical_alignment="center")
+        with c_try_txt:
+            st.markdown("<div style='text-align: right; color: #64748B; font-size: 0.85rem; font-weight: 500; padding-right: 4px;'>Try case:</div>", unsafe_allow_html=True)
+        with c_t1:
+            st.markdown('<div class="try-pill">', unsafe_allow_html=True)
+            if st.button("Respiratory", key="try_case_resp"):
+                st.session_state.selected_symptoms = ["Fever", "Cough"]
+                st.session_state.symptoms_version = st.session_state.get('symptoms_version', 0) + 1
+                st.session_state.additional_notes = ""
+                st.session_state.prediction_result = predictor.predict("Fever, Cough")
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+        with c_t2:
+            st.markdown('<div class="try-pill">', unsafe_allow_html=True)
+            if st.button("Joint", key="try_case_joint"):
+                st.session_state.selected_symptoms = ["Joint Pain", "Fatigue"]
+                st.session_state.symptoms_version = st.session_state.get('symptoms_version', 0) + 1
+                st.session_state.additional_notes = ""
+                st.session_state.prediction_result = predictor.predict("Joint Pain, Fatigue")
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+        with c_t3:
+            st.markdown('<div class="try-pill">', unsafe_allow_html=True)
+            if st.button("Neuro", key="try_case_neuro"):
+                st.session_state.selected_symptoms = ["Headache", "Blurred Vision"]
+                st.session_state.symptoms_version = st.session_state.get('symptoms_version', 0) + 1
+                st.session_state.additional_notes = ""
+                st.session_state.prediction_result = predictor.predict("Headache, Blurred Vision")
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+
+    # --- Clinical Symptoms Input Card (Inside proper white bordered card) ---
+    with st.container(border=True):
+        # Card Header: Title + Reset Button
+        c_head_title, c_head_reset = st.columns([5, 1], vertical_alignment="center")
+        with c_head_title:
+            st.markdown('<div style="font-size: 1.18rem; font-weight: 700; color: #0F172A;">Clinical Symptoms</div>', unsafe_allow_html=True)
+        with c_head_reset:
+            st.markdown('<div class="soft-btn" style="text-align: right;">', unsafe_allow_html=True)
+            if st.button("Reset", key="reset_clinical_symptoms"):
+                st.session_state.selected_symptoms = []
+                st.session_state.symptoms_version = st.session_state.get('symptoms_version', 0) + 1
+                st.session_state.additional_notes = ""
+                st.session_state.prediction_result = None
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        # Category Filter Pills (All, Respiratory, General, Pain)
+        cat_selection = st.pills(
+            "Category Filter",
+            options=["All", "Respiratory", "General", "Pain"],
+            default=st.session_state.active_category,
+            key="category_tabs_pills",
+            label_visibility="collapsed"
+        )
+        if cat_selection != st.session_state.active_category:
+            st.session_state.active_category = cat_selection
+            st.rerun()
+
+        # Symptom Chips (Multi-Select Pills)
+        available_symptoms = SYMPTOM_CATEGORIES.get(st.session_state.active_category, SYMPTOM_CATEGORIES["All"])
+        defaults_in_category = [s for s in st.session_state.selected_symptoms if s in available_symptoms]
+
+        symptoms_ver = st.session_state.get("symptoms_version", 0)
+        pills_key = f"symptom_chips_multi_{st.session_state.active_category}_{symptoms_ver}"
+
+        chosen_chips = st.pills(
+            "Symptom Selection Chips",
+            options=available_symptoms,
+            default=defaults_in_category,
+            selection_mode="multi",
+            key=pills_key,
+            label_visibility="collapsed"
         )
 
-        # Free-text input
-        text_input = st.text_input(
-            "Additional Symptom Notes or Custom Entry:",
-            placeholder="e.g., Shortness of breath, fatigue, chest pain",
-            help="You can type custom symptoms. The model checks for matching clinical keywords."
+        # Synchronize multi-select state
+        if set(chosen_chips) != set(defaults_in_category):
+            preserved_other_symptoms = [s for s in st.session_state.selected_symptoms if s not in available_symptoms]
+            st.session_state.selected_symptoms = list(chosen_chips) + preserved_other_symptoms
+            st.session_state.symptoms_version = symptoms_ver + 1
+            st.rerun()
+
+        # Additional Notes Text Input
+        st.markdown('<div style="font-size: 0.85rem; font-weight: 500; color: #475569; margin-top: 14px; margin-bottom: 4px;">Additional Notes</div>', unsafe_allow_html=True)
+        typed_notes = st.text_input(
+            "Additional Notes Input",
+            value=st.session_state.additional_notes,
+            placeholder="e.g., dizziness, nausea, dry cough",
+            key="additional_notes_input",
+            label_visibility="collapsed"
         )
+        if typed_notes != st.session_state.additional_notes:
+            st.session_state.additional_notes = typed_notes
 
-        # Combine inputs
-        combined_symptoms = []
-        if selected_symptoms:
-            combined_symptoms.extend(selected_symptoms)
-        if text_input.strip():
-            combined_symptoms.append(text_input.strip())
-        
-        final_symptom_string = ", ".join(combined_symptoms)
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
-        st.caption(f"**Current Input Query:** `{final_symptom_string if final_symptom_string else 'No symptoms specified'}`")
+        # Bottom Row: Query with Individual Removable (×) Chips & Run Prediction Button
+        c_q_box, c_btn_box = st.columns([4.4, 1.6], vertical_alignment="center")
 
-        # Submit button
-        predict_clicked = st.button("🔍 Analyze Symptoms & Predict Category", type="primary", use_container_width=True)
+        with c_q_box:
+            if not st.session_state.selected_symptoms:
+                st.markdown("""
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.88rem; color: #64748B; font-weight: 500;">Query:</span>
+                    <span style="color: #94A3B8; font-style: italic; font-size: 0.86rem;">No symptoms selected.</span>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                col_widths = [1] * (len(st.session_state.selected_symptoms) + 1)
+                q_cols = st.columns(col_widths, vertical_alignment="center")
+                with q_cols[0]:
+                    st.markdown('<span style="font-size: 0.88rem; color: #64748B; font-weight: 600; white-space: nowrap; margin-right: 4px;">Query:</span>', unsafe_allow_html=True)
+                for idx, sym in enumerate(st.session_state.selected_symptoms):
+                    with q_cols[idx + 1]:
+                        st.markdown('<div class="query-chip-btn">', unsafe_allow_html=True)
+                        if st.button(f"{sym} ×", key=f"del_sym_chip_{sym}_{idx}_{st.session_state.get('symptoms_version', 0)}"):
+                            st.session_state.selected_symptoms.remove(sym)
+                            st.session_state.symptoms_version = st.session_state.get('symptoms_version', 0) + 1
+                            st.rerun()
+                        st.markdown('</div>', unsafe_allow_html=True)
 
-    with col_info:
-        st.markdown("#### 💡 Clinical Tips")
-        st.info("""
-        - **Precision Tip:** Using recognized terms like *Fever*, *Cough*, *Joint Pain*, or *Shortness Of Breath* ensures maximal TF-IDF vector alignment.
-        - **Differential Logic:** Many symptoms (e.g. *Shortness of breath*) are shared across conditions (Asthma, Chronic Bronchitis, Sleep Apnea). The system reports top differential alternatives.
-        - **Confidence Calibration:** Confidence reflects mathematical certainty relative to the 36 learned classes.
+        with c_btn_box:
+            st.markdown('<div class="run-btn" style="text-align: right;">', unsafe_allow_html=True)
+            if st.button("🩺 Run Prediction", key="run_prediction_main", type="primary"):
+                active_query_items = list(st.session_state.selected_symptoms)
+                if st.session_state.additional_notes.strip():
+                    active_query_items.append(st.session_state.additional_notes.strip())
+                if not active_query_items:
+                    st.warning("Please select or type at least one symptom.")
+                else:
+                    st.session_state.prediction_result = predictor.predict(", ".join(active_query_items))
+                    st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+
+    # --- Prediction Results Section ---
+    if st.session_state.prediction_result:
+        res = st.session_state.prediction_result
+
+        # Results Title + Clear Results Button
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+        c_res_head, c_res_clr = st.columns([4, 1], vertical_alignment="center")
+        with c_res_head:
+            st.markdown('<div style="font-size: 1.15rem; font-weight: 700; color: #0F172A;">Prediction Results</div>', unsafe_allow_html=True)
+        with c_res_clr:
+            st.markdown('<div class="soft-btn" style="text-align: right;">', unsafe_allow_html=True)
+            if st.button("Clear Results", key="clear_pred_results"):
+                st.session_state.prediction_result = None
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        if res['status'] == 'INVALID_INPUT':
+            st.warning(f"⚠️ {res['uncertainty_warning']}")
+
+        elif res['status'] == 'UNKNOWN_SYMPTOMS':
+            st.error(f"❌ {res['uncertainty_warning']}")
+
+        elif res['status'] == 'SUCCESS':
+            disease_pred = res['predicted_disease']
+            confidence_pct = res.get('confidence', 14.3)
+            diag_explanation = res.get('diagnostic_note', "Low separation across respiratory classes — add more symptoms for higher precision.")
+
+            # Calculate SVG circular gauge
+            radius = 38
+            circumference = 2 * 3.14159265 * radius
+            dash_offset = circumference * (1.0 - (confidence_pct / 100.0))
+
+            svg_donut = (
+                f'<svg width="78" height="78" viewBox="0 0 100 100">'
+                f'<circle cx="50" cy="50" r="{radius}" stroke="#E2E8F0" stroke-width="7" fill="none" />'
+                f'<circle cx="50" cy="50" r="{radius}" stroke="#006B63" stroke-width="7" fill="none" '
+                f'stroke-dasharray="{circumference:.2f}" stroke-dashoffset="{dash_offset:.2f}" stroke-linecap="round" '
+                f'transform="rotate(-90 50 50)" />'
+                f'<text x="50" y="55" text-anchor="middle" font-family="\'Inter\', sans-serif" font-size="15" font-weight="700" fill="#006B63">{confidence_pct:.1f}%</text>'
+                f'</svg>'
+            )
+
+            # Primary Predicted Category Box - STRICTLY WHITE BACKGROUND (#FFFFFF)
+            primary_card_html = (
+                f'<div style="background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; margin-top: 10px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);">'
+                f'<div>'
+                f'<div style="font-size: 0.72rem; font-weight: 700; color: #006B63; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px;">PRIMARY PREDICTED CATEGORY</div>'
+                f'<div style="font-size: 2rem; font-weight: 800; color: #0F172A; margin: 0 0 4px 0; line-height: 1.15;">{disease_pred}</div>'
+                f'<div style="font-size: 0.86rem; color: #64748B; margin: 0;">{diag_explanation}</div>'
+                f'</div>'
+                f'<div style="flex-shrink: 0; margin-left: 20px;">'
+                f'{svg_donut}'
+                f'</div>'
+                f'</div>'
+            )
+            st.markdown(primary_card_html, unsafe_allow_html=True)
+
+            # Two-Column Results Layout: Differential Candidates (Left) & Matched Tokens (Right)
+            col_diffs, col_toks = st.columns([1, 1], gap="large")
+
+            with col_diffs:
+                differentials = res.get('top_differentials', [])
+                diff_rows_parts = []
+                for diff in differentials:
+                    c_name = diff['disease']
+                    c_prob = diff['probability']
+                    bar_w = min(c_prob * 3.5, 100)
+                    diff_rows_parts.append(
+                        f'<div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; font-weight: 500; color: #1E293B; margin-bottom: 4px;">'
+                        f'<span>{c_name}</span>'
+                        f'<span style="color: #006B63; font-weight: 600;">{c_prob}%</span>'
+                        f'</div>'
+                        f'<div style="width: 100%; height: 6px; background-color: #E2E8F0; border-radius: 9999px; overflow: hidden; margin-bottom: 12px;">'
+                        f'<div style="height: 100%; width: {bar_w}%; background-color: #006B63; border-radius: 9999px;"></div>'
+                        f'</div>'
+                    )
+                diff_rows_html = "".join(diff_rows_parts)
+
+                diff_card_html = (
+                    f'<div style="background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px 26px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);">'
+                    f'<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">'
+                    f'<span style="font-size: 0.96rem; font-weight: 700; color: #0F172A;">Differential Candidates</span>'
+                    f'<span style="font-size: 0.82rem; color: #64748B; font-weight: 500;">Top 3 of 36</span>'
+                    f'</div>'
+                    f'{diff_rows_html}'
+                    f'</div>'
+                )
+                st.markdown(diff_card_html, unsafe_allow_html=True)
+
+            with col_toks:
+                tokens = res.get('matched_vocabulary', ['cough', 'fever'])
+                if tokens:
+                    tokens_chips_html = "".join([
+                        f'<span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 9999px; font-size: 0.84rem; font-weight: 500; color: #334155;">'
+                        f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> '
+                        f'{t.lower()}</span>'
+                        for t in tokens
+                    ])
+                else:
+                    tokens_chips_html = '<span style="color: #94A3B8; font-size: 0.84rem;">No matched vocabulary tokens</span>'
+
+                toks_card_html = (
+                    f'<div style="background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px 26px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);">'
+                    f'<div style="font-size: 0.78rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">'
+                    f'TF-IDF MATCHED TOKENS'
+                    f'</div>'
+                    f'<div style="display: flex; flex-wrap: wrap; gap: 10px;">'
+                    f'{tokens_chips_html}'
+                    f'</div>'
+                    f'</div>'
+                )
+                st.markdown(toks_card_html, unsafe_allow_html=True)
+
+            # Safety Banner (Soft Peach / Amber)
+            safety_banner_html = (
+                f'<div style="background-color: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 11px 16px; display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 0.82rem; color: #9A3412; line-height: 1.4;">'
+                f'<span style="font-size: 1.15rem; line-height: 1; flex-shrink: 0;">🛡️</span>'
+                f'<span><b>Educational Demonstration Only:</b> MediPredict AI is not a certified medical diagnosis system. Always consult a licensed physician.</span>'
+                f'</div>'
+            )
+            st.markdown(safety_banner_html, unsafe_allow_html=True)
+
+
+# =====================================================================
+# 3. OVERVIEW PAGE
+# =====================================================================
+elif st.session_state.nav_page == "Overview":
+    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #0F172A;">MediPredict AI — Clinical Overview</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.9rem; color: #64748B; margin-bottom: 18px;">Machine Learning-Based Symptom Classification & Diagnostic Support System</div>', unsafe_allow_html=True)
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        with st.container(border=True):
+            st.markdown('<div style="text-align: center;"><div style="color: #64748B; font-size: 0.75rem; font-weight: 700;">CLEANED DATA</div><div style="font-size: 1.8rem; font-weight: 800; color: #006B63;">238</div></div>', unsafe_allow_html=True)
+    with c2:
+        with st.container(border=True):
+            st.markdown('<div style="text-align: center;"><div style="color: #64748B; font-size: 0.75rem; font-weight: 700;">DISEASE CLASSES</div><div style="font-size: 1.8rem; font-weight: 800; color: #006B63;">36</div></div>', unsafe_allow_html=True)
+    with c3:
+        with st.container(border=True):
+            st.markdown('<div style="text-align: center;"><div style="color: #64748B; font-size: 0.75rem; font-weight: 700;">TEST ACCURACY</div><div style="font-size: 1.8rem; font-weight: 800; color: #006B63;">93.1%</div></div>', unsafe_allow_html=True)
+    with c4:
+        with st.container(border=True):
+            st.markdown('<div style="text-align: center;"><div style="color: #64748B; font-size: 0.75rem; font-weight: 700;">BEST MODEL</div><div style="font-size: 1.25rem; font-weight: 800; color: #006B63; padding-top: 6px;">Linear SVM</div></div>', unsafe_allow_html=True)
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("### 🎯 System Architecture & Pipeline Workflow")
+        st.write("""
+        **MediPredict AI** implements an authentic text-classification machine learning pipeline:
+        1. **Data Cleaning & Line Repair:** Automatically resolves wrapped rows, malformed quotes, and spelling typos across 287 records.
+        2. **TF-IDF N-Gram Vectorization:** Extracts both single symptoms (unigrams) and symptom pairs (bigrams) to preserve clinical context.
+        3. **Supervised Model Inference:** Benchmarks Linear SVM, Multinomial Naive Bayes, and Logistic Regression.
+        4. **Differential Reasoning:** Calculates calibrated Softmax probabilities and ranks top-3 candidate diseases.
         """)
 
-    # Prediction execution
-    if predict_clicked:
-        st.markdown("---")
-        with st.spinner("Processing TF-IDF tokenization and running Linear SVM inference..."):
-            result = predictor.predict(final_symptom_string)
-
-        if result['status'] == 'INVALID_INPUT':
-            st.warning(f"⚠️ **Input Required:** {result['uncertainty_warning']}")
-
-        elif result['status'] == 'UNKNOWN_SYMPTOMS':
-            st.error(f"❌ **Unfamiliar Vocabulary:** {result['uncertainty_warning']}")
-
-        elif result['status'] == 'SUCCESS':
-            st.markdown("### 📊 Prediction Results")
-
-            # Main prediction card
-            st.markdown(f"""
-            <div class="prediction-card">
-                <div class="prediction-title">Primary Predicted Disease Category</div>
-                <div class="prediction-disease">{result['predicted_disease']}</div>
-                <div style="margin-top: 0.6rem; color: #166534; font-size: 1.05rem;">
-                    <strong>Calibrated Model Confidence:</strong> {result['confidence']}%
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            # Uncertainty Warning Banner if triggered
-            if result['uncertainty_warning']:
-                st.warning(f"⚠️ **Uncertainty Diagnostic Advisory:** {result['uncertainty_warning']}")
-
-            # Differential candidates and token analysis
-            col_diff, col_tok = st.columns([3, 2])
-
-            with col_diff:
-                st.markdown("#### 🩺 Top Differential Disease Candidates")
-                st.caption("Relative probability distribution across top candidate categories:")
-                for candidate in result['top_differentials']:
-                    disease_name = candidate['disease']
-                    prob = candidate['probability']
-                    st.write(f"**{disease_name}** ({prob}%)")
-                    st.progress(min(prob / 100.0, 1.0))
-
-            with col_tok:
-                st.markdown("#### 🧬 TF-IDF Matched Tokens")
-                st.caption("Keywords recognized by the clinical vocabulary vectorizer:")
-                if result['matched_vocabulary']:
-                    for tok in result['matched_vocabulary']:
-                        st.markdown(f'<span class="badge">🔍 {tok}</span>', unsafe_allow_html=True)
-                else:
-                    st.write("None")
-
-            # Strict Medical Disclaimer
-            st.markdown(f"""
-            <div class="disclaimer-card">
-                <h4>🛡️ Ethical Medical Safety Notice</h4>
-                <p>{result['disclaimer']}</p>
-            </div>
-            """, unsafe_allow_html=True)
+        st.markdown('<div class="run-btn">', unsafe_allow_html=True)
+        if st.button("🚀 Open Symptom Predictor Dashboard", key="btn_goto_predictor", type="primary"):
+            st.session_state.nav_page = "Predictor"
+            st.rerun()
+        st.markdown('</div>', unsafe_allow_html=True)
 
 
 # =====================================================================
-# PAGE 3: DATA ANALYTICS
+# 4. ANALYTICS PAGE
 # =====================================================================
-elif st.session_state.page == "📊 Data Analytics":
-    st.markdown("## 📊 Exploratory Data Analysis & Quality Audit")
-    st.write("Comprehensive examination of the medical training dataset, clinical symptom frequencies, and data quality.")
+elif st.session_state.nav_page == "Analytics":
+    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #0F172A;">Clinical Data Analytics & Dataset Audit</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.9rem; color: #64748B; margin-bottom: 18px;">Exploratory visualizations and quality audit of the medical training data.</div>', unsafe_allow_html=True)
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "📈 Disease Distribution",
         "🩺 Frequent Symptoms",
-        "🧹 Data Cleaning & Quality Audit",
-        "🔍 Cleaned Dataset Explorer"
+        "🧹 Quality Audit",
+        "🔍 Cleaned Dataset"
     ])
 
     with tab1:
-        st.markdown("### 🏥 Disease Category Distribution")
-        st.write("Distribution of patient records per disease class after data cleaning and normalization.")
-        if os.path.exists("outputs/visualizations/disease_distribution.png"):
-            st.image("outputs/visualizations/disease_distribution.png", use_container_width=True)
-        elif df_clean is not None:
-            counts = df_clean['Disease'].value_counts()
-            st.bar_chart(counts)
+        with st.container(border=True):
+            st.markdown("#### Disease Category Distribution (Cleaned Data)")
+            if os.path.exists("outputs/visualizations/disease_distribution.png"):
+                st.image("outputs/visualizations/disease_distribution.png", use_container_width=True)
 
     with tab2:
-        st.markdown("### 🩺 Most Frequent Clinical Symptoms")
-        st.write("Breakdown of individual symptoms observed across patient encounters.")
-        if os.path.exists("outputs/visualizations/most_frequent_symptoms.png"):
-            st.image("outputs/visualizations/most_frequent_symptoms.png", use_container_width=True)
-        elif df_clean is not None:
-            symptoms = []
-            for s in df_clean['Symptoms'].dropna():
-                symptoms.extend([t.strip().title() for t in s.split(',') if t.strip()])
-            st.bar_chart(pd.Series(symptoms).value_counts().head(15))
+        with st.container(border=True):
+            st.markdown("#### Top 15 Clinical Symptoms Frequency")
+            if os.path.exists("outputs/visualizations/most_frequent_symptoms.png"):
+                st.image("outputs/visualizations/most_frequent_symptoms.png", use_container_width=True)
 
     with tab3:
-        st.markdown("### 🧹 Data Cleaning, Normalization & Quality Report")
-        
-        c_v1, c_v2 = st.columns(2)
-        with c_v1:
-            if os.path.exists("outputs/visualizations/missing_values_audit.png"):
-                st.image("outputs/visualizations/missing_values_audit.png", caption="Missing Values in Raw CSV", use_container_width=True)
-        with c_v2:
-            if os.path.exists("outputs/visualizations/class_imbalance.png"):
-                st.image("outputs/visualizations/class_imbalance.png", caption="Disease Class Imbalance Tiers", use_container_width=True)
+        with st.container(border=True):
+            col_q1, col_q2 = st.columns(2)
+            with col_q1:
+                if os.path.exists("outputs/visualizations/missing_values_audit.png"):
+                    st.image("outputs/visualizations/missing_values_audit.png", caption="Missing Values in Raw CSV", use_container_width=True)
+            with col_q2:
+                if os.path.exists("outputs/visualizations/class_imbalance.png"):
+                    st.image("outputs/visualizations/class_imbalance.png", caption="Disease Class Imbalance Tiers", use_container_width=True)
 
-        st.markdown("#### 📄 Data Quality Audit Text Summary")
-        if os.path.exists("outputs/data_quality_report.txt"):
-            with open("outputs/data_quality_report.txt", "r") as f:
-                report_content = f.read()
-            st.code(report_content, language="text")
+            if os.path.exists("outputs/data_quality_report.txt"):
+                st.markdown("#### 📄 Data Quality Audit Text Report")
+                with open("outputs/data_quality_report.txt", "r") as f:
+                    st.code(f.read(), language="text")
 
     with tab4:
-        st.markdown("### 🔍 Cleaned Dataset Explorer")
-        if df_clean is not None:
-            st.write(f"Showing **{len(df_clean)}** cleaned and de-identified patient encounter records:")
-            filter_disease = st.selectbox("Filter by Disease Category:", ["All"] + sorted(list(df_clean['Disease'].unique())))
-            if filter_disease != "All":
-                filtered_df = df_clean[df_clean['Disease'] == filter_disease]
-            else:
-                filtered_df = df_clean
-            st.dataframe(filtered_df, use_container_width=True)
-            
-            csv_data = df_clean.to_csv(index=False).encode('utf-8')
-            st.download_button(
-                "📥 Download Cleaned Dataset (CSV)",
-                data=csv_data,
-                file_name="cleaned_medical_data.csv",
-                mime="text/csv"
-            )
+        with st.container(border=True):
+            if df_clean is not None:
+                st.markdown(f"#### Cleaned Clinical Dataset ({len(df_clean)} Records)")
+                filter_cat = st.selectbox("Filter by Disease Category:", ["All"] + sorted(list(df_clean['Disease'].unique())))
+                if filter_cat != "All":
+                    display_df = df_clean[df_clean['Disease'] == filter_cat]
+                else:
+                    display_df = df_clean
+                st.dataframe(display_df, use_container_width=True)
 
 
 # =====================================================================
-# PAGE 4: MODEL PERFORMANCE
+# 5. MODELS PAGE
 # =====================================================================
-elif st.session_state.page == "📈 Model Performance":
-    st.markdown("## 📈 Machine Learning Model Benchmarking & Evaluation")
-    st.write("Rigorous comparison of three text classification algorithms trained on TF-IDF symptom representations.")
+elif st.session_state.nav_page == "Models":
+    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #0F172A;">Machine Learning Model Performance</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.9rem; color: #64748B; margin-bottom: 18px;">Rigorous benchmark of Linear SVM, Multinomial Naive Bayes, and Logistic Regression.</div>', unsafe_allow_html=True)
 
-    # Model benchmark table
-    if model_meta and 'all_model_results' in model_meta:
-        res = model_meta['all_model_results']
-        df_metrics = pd.DataFrame(res).T
-        st.markdown("### 🏆 Algorithm Benchmark Summary")
-        st.dataframe(
-            df_metrics.style.highlight_max(axis=0, color='#bbf7d0'),
-            use_container_width=True
-        )
+    with st.container(border=True):
+        if model_meta and 'all_model_results' in model_meta:
+            res_df = pd.DataFrame(model_meta['all_model_results']).T
+            st.dataframe(res_df.style.highlight_max(axis=0, color='#bbf7d0'), use_container_width=True)
 
-    col_m1, col_m2 = st.columns(2)
-    with col_m1:
-        st.markdown("#### 📊 Comparative Metric Chart")
-        if os.path.exists("outputs/model_comparison.png"):
-            st.image("outputs/model_comparison.png", use_container_width=True)
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    c_m1, c_m2 = st.columns(2)
+    with c_m1:
+        with st.container(border=True):
+            if os.path.exists("outputs/model_comparison.png"):
+                st.image("outputs/model_comparison.png", caption="Algorithm Performance Comparison", use_container_width=True)
+    with c_m2:
+        with st.container(border=True):
+            if os.path.exists("outputs/confusion_matrix.png"):
+                st.image("outputs/confusion_matrix.png", caption="Confusion Matrix (Selected Model)", use_container_width=True)
 
-    with col_m2:
-        st.markdown("#### 🔲 Confusion Matrix (Selected Model)")
-        if os.path.exists("outputs/confusion_matrix.png"):
-            st.image("outputs/confusion_matrix.png", use_container_width=True)
-
-    st.markdown("### 🧠 Selected Model & Justification")
-    st.markdown("""
-    <div class="content-box">
-        <h4 style="color: #0f766e; margin-top: 0;">Selected Algorithm: Linear Support Vector Machine (Linear SVM)</h4>
-        <p><strong>Why Linear SVM Outperforms Alternatives in Text Classification:</strong></p>
-        <ul>
-            <li><strong>High-Dimensional Sparsity Handling:</strong> TF-IDF feature spaces have high dimensionality with sparse term frequencies. Linear SVM excels by finding the maximum-margin hyperplane separating classes.</li>
-            <li><strong>Superior Macro F1-Score (0.8411):</strong> Unlike Multinomial Naive Bayes (which scored 0.6630 due to symptom co-occurrence independence assumptions), Linear SVM balances majority and minority disease classes effectively.</li>
-            <li><strong>Regularization & Stability:</strong> Linear SVM's L2 penalty mitigates overfitting on small sample sizes, delivering balanced precision (82.5%) and recall (86.7%).</li>
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("""
+        <h4 style="color: #006B63; margin-top: 0;">Why Linear Support Vector Machine Was Selected:</h4>
+        <ul style="color: #334155; line-height: 1.6;">
+            <li><b>High-Dimensional Sparsity Handling:</b> TF-IDF symptom spaces are high-dimensional and sparse. Linear SVM finds the optimal maximum-margin hyperplane.</li>
+            <li><b>Superior Macro F1-Score (0.8411 vs 0.6630):</b> Naive Bayes assumes independent symptom probabilities, which fails when symptoms co-occur naturally (e.g. fever with chills).</li>
+            <li><b>Effective Regularization:</b> L2 penalty prevents over-fitting on small sample sizes.</li>
         </ul>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("### 📑 Detailed Classification Report")
-    if os.path.exists("outputs/evaluation_report.txt"):
-        with open("outputs/evaluation_report.txt", "r") as f:
-            eval_text = f.read()
-        st.code(eval_text, language="text")
+        """, unsafe_allow_html=True)
 
 
 # =====================================================================
-# PAGE 5: ABOUT PROJECT
+# 6. ABOUT PAGE
 # =====================================================================
-elif st.session_state.page == "ℹ️ About Project":
-    st.markdown("## ℹ️ Project Architecture & Technical Documentation")
-    st.write("Complete documentation, algorithmic explanations, and methodology guide for internship presentation defense.")
+elif st.session_state.nav_page == "About":
+    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #0F172A;">About MediPredict AI</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.9rem; color: #64748B; margin-bottom: 18px;">Project documentation and internship mentor defense guide.</div>', unsafe_allow_html=True)
 
-    col_t1, col_t2 = st.columns(2)
-
-    with col_t1:
-        st.markdown("### 🎯 Objectives & Problem Statement")
-        st.write("""
-        - **Problem Statement:** In healthcare workflows, non-clinical individuals frequently struggle to express symptoms or recognize which specialist domain their complaints correspond to.
-        - **Project Objective:** Build a functional, interpretable machine learning classification pipeline that translates unstructured symptom strings into structured disease category predictions with calibrated uncertainty alerts.
-        - **Academic Purpose:** Practical demonstration of data auditing, PII de-identification, TF-IDF n-gram vectorization, and multi-class supervised learning.
-        """)
-
-        st.markdown("### 🛠️ Technologies & Libraries Used")
-        tech_stack = [
-            ("Python 3.14", "Core programming language for backend data pipelines and ML modeling."),
-            ("Scikit-learn", "TF-IDF Vectorizer, LinearSVC, MultinomialNB, LogisticRegression, pipelines."),
-            ("Pandas & NumPy", "Data ingestion, CSV line reconstruction, normalization, matrix operations."),
-            ("Streamlit", "Responsive clinical dashboard frontend with state management."),
-            ("Matplotlib & Seaborn", "High-resolution exploratory data analysis and model comparison charts."),
-            ("Joblib", "Model serialization and deserialization for production inference.")
-        ]
-        for name, role in tech_stack:
-            st.markdown(f"- **{name}:** {role}")
-
-    with col_t2:
-        st.markdown("### 🎓 Algorithm Explanations (For Mentor Defense)")
-        
-        with st.expander("1. How does TF-IDF Vectorization work?"):
+    col_a1, col_a2 = st.columns(2)
+    with col_a1:
+        with st.container(border=True):
+            st.markdown("#### 🎯 Project Objectives")
             st.write("""
-            **TF-IDF (Term Frequency-Inverse Document Frequency)** turns clinical text into numerical vectors:
-            - **Term Frequency (TF):** Measures how frequently a symptom word (e.g. *fever*) appears in a patient record.
-            - **Inverse Document Frequency (IDF):** Penalizes generic words that appear everywhere, giving higher weight to distinctive diagnostic symptoms.
-            - **Unigrams & Bigrams:** We extract both single words (*pain*) and pairs (*chest pain*, *joint pain*) to preserve clinical context.
+            - Develop a supervised text-classification pipeline mapping symptoms to disease categories.
+            - Implement robust automated data cleaning and PII removal.
+            - Provide differential diagnosis reasoning and uncertainty detection.
+            - Prevent hazardous clinical predictions on unrecognized vocabulary.
             """)
+            st.markdown("#### 🛠️ Technologies Used")
+            st.write("- **Python 3.14:** Core language")
+            st.write("- **Scikit-learn:** TF-IDF Vectorizer & ML Classifiers")
+            st.write("- **Streamlit:** Modern responsive frontend")
+            st.write("- **Pandas & NumPy:** Data preprocessing")
+            st.write("- **Matplotlib & Seaborn:** High-resolution visualizations")
 
-        with st.expander("2. How does Linear Support Vector Machine (Linear SVM) work?"):
-            st.write("""
-            **Linear SVM** seeks the optimal linear boundary (hyperplane) that separates different disease categories:
-            - **Margin Maximization:** It maximizes the margin (geometric distance) between the boundary and the closest data points (support vectors).
-            - **Convex Optimization:** Provides a global minimum solution without local optima traps.
-            - **High Dimension Suitability:** Highly effective when features (TF-IDF vocabulary tokens) outnumber samples.
-            """)
+    with col_a2:
+        with st.container(border=True):
+            st.markdown("#### 🎓 Mentor Defense Q&A")
+            st.markdown("**Q: Why not use Deep Learning?**")
+            st.caption("A: On small datasets under 500 records, deep learning severely overfits. Linear SVM with TF-IDF provides convex global convergence and high interpretability.")
+            st.markdown("**Q: Why Macro F1 instead of Accuracy?**")
+            st.caption("A: Due to class imbalance (Gastroenteritis has 20 records; 6 classes have 1 record), Macro F1 treats all classes with equal weighting.")
+            st.markdown("**Q: What are the clinical limitations?**")
+            st.caption("A: Clinical symptoms alone cannot provide a definitive diagnosis. Real medical practice requires blood panels, vital signs, and physical exams.")
 
-        with st.expander("3. How does Multinomial Naive Bayes work?"):
-            st.write("""
-            **Naive Bayes** applies Bayes' Theorem with the assumption that all symptoms are conditionally independent given the disease:
-            - Computes $P(Disease | Symptoms) \\propto P(Disease) \\times \\prod P(Symptom_i | Disease)$.
-            - Fast and simple, but underperforms when symptoms co-occur correlatedly (e.g., fever and chills together).
-            """)
 
-        with st.expander("4. How does Logistic Regression work?"):
-            st.write("""
-            **Multinomial Logistic Regression** models the log-odds of each disease class as a linear combination of TF-IDF feature weights:
-            - Uses the **Softmax function** to normalize output scores into a probability distribution summing to 1.0.
-            - Applies balanced class weighting to prevent majority classes from dominating.
-            """)
-
-    st.markdown("---")
-    st.markdown("### ⚠️ Dataset Limitations & Future Scope")
-    st.markdown("""
-    1. **Synthetic Replication in Raw Data:** The raw CSV contained 287 rows created by duplicating ~25 clinical templates with synthetic names. Removing duplicates left 65 unique patient profiles across 36 diseases.
-    2. **Class Imbalance & Sample Scarcity:** Several diseases had only 1 to 2 records, precluding extensive stratified cross-validation for those rare classes.
-    3. **Clinical Ambiguity:** Identical symptom text (such as *Shortness of breath*) can arise from Asthma, Chronic Bronchitis, or Sleep Apnea. A real clinical diagnostic tool requires lab values, vital signs, and patient history.
-    4. **Future Enhancements:**
-       - Integration of clinical EHR databases (e.g., MIMIC-IV).
-       - Context-aware transformer architectures (BioBERT / ClinicalBERT).
-       - Addition of patient vitals (blood pressure, heart rate, oxygen saturation).
-    """)
-
+# =====================================================================
+# 7. GLOBAL FOOTER (Matches Reference Design)
+# =====================================================================
+st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
+st.markdown("""
+<div style="border-top: 1px solid #E2E8F0; padding-top: 14px; padding-bottom: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; color: #64748B;">
+    <div>MediPredict AI · Educational ML Project</div>
+    <div>238 Cleaned Records · 36 Disease Categories</div>
+</div>
+""", unsafe_allow_html=True)
