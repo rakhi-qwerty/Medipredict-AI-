@@ -13,7 +13,7 @@ os.makedirs('outputs', exist_ok=True)
 print('Starting streamlit...', flush=True)
 st_proc = subprocess.Popen([
     'streamlit', 'run', 'app.py',
-    '--server.port=8535',
+    '--server.port=8545',
     '--server.headless=true'
 ])
 time.sleep(6)
@@ -24,7 +24,7 @@ chrome_path = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 c_proc = subprocess.Popen([
     chrome_path,
     '--headless=new',
-    '--remote-debugging-port=9235',
+    '--remote-debugging-port=9245',
     '--window-size=1727,894',
     'about:blank'
 ])
@@ -34,7 +34,7 @@ async def take_screenshot():
     ws_url = None
     for retry in range(15):
         try:
-            req = urllib.request.urlopen('http://127.0.0.1:9235/json', timeout=2)
+            req = urllib.request.urlopen('http://127.0.0.1:9245/json', timeout=2)
             tabs = json.loads(req.read())
             ws_url = [t['webSocketDebuggerUrl'] for t in tabs if t['type'] == 'page'][0]
             print('Connected to Chrome WebSocket:', ws_url, flush=True)
@@ -50,7 +50,7 @@ async def take_screenshot():
     async with websockets.connect(ws_url) as ws:
         await ws.send(json.dumps({'id': 1, 'method': 'Page.enable'}))
         await ws.send(json.dumps({'id': 2, 'method': 'Runtime.enable'}))
-        await ws.send(json.dumps({'id': 3, 'method': 'Page.navigate', 'params': {'url': 'http://127.0.0.1:8535'}}))
+        await ws.send(json.dumps({'id': 3, 'method': 'Page.navigate', 'params': {'url': 'http://127.0.0.1:8545'}}))
         
         # Poll until page is fully rendered
         for i in range(25):
