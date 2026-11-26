@@ -2,12 +2,13 @@
 MediPredict AI - Web Application
 ---------------------------------
 Clinical Symptom Classification & Disease Prediction System.
-UI Layout exactly matching reference screenshot:
-- Fixed 186px left sidebar with MediPredict logo, Material outline icon navigation, and pinned Active Model card.
-- Centered main content wrapper (~1050px max width) with top breadcrumb header and status pill.
-- Compact Clinical Symptoms card, aligned Try Cases, tightly grouped Query chips, and Run Prediction action.
-- Streamlined Prediction Results layout: Primary card with circular confidence gauge, Differential Candidates & TF-IDF Matched Tokens.
-- Full-width footer with educational and dataset indicators.
+Master UI Layout matching reference screenshot (desktop 1727 x 894):
+- Fixed 167px sidebar with logo at top, 5 compact nav items, and Active Model card at bottom.
+- Centered 902px content wrapper starting after the sidebar.
+- Top breadcrumb header with TF-IDF + Linear SVM badge.
+- Symptom Predictor with quick-case buttons, Clinical Symptoms card, Query chips, and Run Prediction.
+- Prediction Results: Primary card with SVG confidence gauge, Differential Candidates & Matched Tokens.
+- Educational disclaimer and full-width footer.
 """
 
 import os
@@ -40,16 +41,16 @@ st.markdown("""
         color: #CBD5E1 !important;
     }
     
-    /* Hide Default Streamlit Chrome */
+    /* Hide Default Streamlit Chrome Header/Footer */
     #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
-    footer {visibility: hidden;}
+    header[data-testid="stHeader"] {display: none !important;}
+    footer[data-testid="stFooter"] {display: none !important;}
     
-    /* Fixed 186px Left Sidebar occupying 100vh */
+    /* Fixed 167px Left Sidebar occupying full 100vh */
     section[data-testid="stSidebar"] {
-        width: 186px !important;
-        min-width: 186px !important;
-        max-width: 186px !important;
+        width: 167px !important;
+        min-width: 167px !important;
+        max-width: 167px !important;
         background-color: #111D31 !important;
         border-right: 1px dashed #263B59 !important;
         position: fixed !important;
@@ -65,17 +66,18 @@ st.markdown("""
         background-color: #111D31 !important;
         height: 100vh !important;
         max-height: 100vh !important;
-        padding: 14px 10px 14px 10px !important;
+        padding: 0 !important;
         overflow-y: hidden !important;
     }
 
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
         display: flex !important;
         flex-direction: column !important;
-        height: 100% !important;
-        min-height: calc(100vh - 28px) !important;
-        justify-content: space-between !important;
-        padding: 0 !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        padding: 14px 12px 18px 12px !important;
+        box-sizing: border-box !important;
+        position: relative !important;
     }
     
     /* Permanently Fix Sidebar (Hide Collapse Control Button) */
@@ -84,51 +86,91 @@ st.markdown("""
         display: none !important;
     }
 
-    /* Offset Main Content to right of 186px Sidebar */
-    .stMain {
-        margin-left: 186px !important;
-        width: calc(100% - 186px) !important;
+    /* Active Model Card Anchored at Bottom of Sidebar with 21px Side Margins */
+    .sidebar-active-model-card {
+        position: fixed !important;
+        bottom: 18px !important;
+        left: 21px !important;
+        width: 125px !important;
+        background-color: #142238 !important;
+        border: 1px solid #263B59 !important;
+        border-radius: 9px !important;
+        padding: 9px 10px !important;
+        box-sizing: border-box !important;
+        z-index: 105 !important;
+    }
+
+    /* Main Content Area: starts immediately after 167px sidebar */
+    .stMain,
+    [data-testid="stSidebar"] ~ .stMain {
+        margin-left: 167px !important;
+        width: calc(100% - 167px) !important;
+        min-height: 100vh !important;
+        position: relative !important;
+        display: block !important;
+        background-color: #0B1220 !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Centered Content Wrapper: 902px wide, centered within remaining viewport */
+    .block-container {
+        max-width: 902px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding-top: 0.8rem !important;
+        padding-bottom: 2rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        display: block !important;
+        box-sizing: border-box !important;
     }
 
     /* Sidebar Navigation Button Styles */
     section[data-testid="stSidebar"] div[data-testid="stButton"] {
-        margin-bottom: 3px !important;
+        margin-bottom: 5px !important;
         width: 100% !important;
+    }
+
+    /* Common Button Style (Compact height, fitting on one line) */
+    section[data-testid="stSidebar"] button {
+        height: 36px !important;
+        min-height: 36px !important;
+        max-height: 36px !important;
+        padding: 0 6px !important;
+        width: 100% !important;
+        border-radius: 7px !important;
+        border: none !important;
+        box-shadow: none !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        font-size: 0.72rem !important;
+        font-weight: 500 !important;
+        letter-spacing: -0.2px !important;
+        transition: all 0.12s ease !important;
     }
 
     /* Inactive Sidebar Nav Button */
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
         background-color: transparent !important;
         background: transparent !important;
-        border: none !important;
         color: #94A3B8 !important;
-        text-align: left !important;
-        justify-content: flex-start !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 8px !important;
-        border-radius: 8px !important;
-        padding: 7px 10px !important;
-        font-size: 0.82rem !important;
-        font-weight: 500 !important;
-        box-shadow: none !important;
-        transition: all 0.12s ease !important;
-        height: 36px !important;
-        min-height: 36px !important;
-        width: 100% !important;
-        white-space: nowrap !important;
-        overflow: visible !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] p {
         color: #94A3B8 !important;
         font-weight: 500 !important;
-        font-size: 0.82rem !important;
+        font-size: 0.72rem !important;
+        letter-spacing: -0.2px !important;
         margin: 0 !important;
         white-space: nowrap !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] [data-testid="stIconMaterial"] {
         color: #94A3B8 !important;
-        font-size: 1.05rem !important;
+        font-size: 0.90rem !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"]:hover {
         background-color: #17243A !important;
@@ -151,28 +193,31 @@ st.markdown("""
         justify-content: flex-start !important;
         display: flex !important;
         align-items: center !important;
-        gap: 8px !important;
-        border-radius: 8px !important;
-        padding: 7px 10px !important;
-        font-size: 0.82rem !important;
+        gap: 5px !important;
+        border-radius: 7px !important;
+        padding: 0 6px !important;
+        font-size: 0.72rem !important;
         font-weight: 700 !important;
+        letter-spacing: -0.2px !important;
         box-shadow: none !important;
         height: 36px !important;
         min-height: 36px !important;
+        max-height: 36px !important;
         width: 100% !important;
         white-space: nowrap !important;
-        overflow: visible !important;
+        overflow: hidden !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] p {
         color: #0B1220 !important;
         font-weight: 700 !important;
-        font-size: 0.82rem !important;
+        font-size: 0.72rem !important;
+        letter-spacing: -0.2px !important;
         margin: 0 !important;
         white-space: nowrap !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] [data-testid="stIconMaterial"] {
         color: #0B1220 !important;
-        font-size: 1.05rem !important;
+        font-size: 0.90rem !important;
     }
     section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"]:hover {
         background-color: #A8D5FF !important;
@@ -185,24 +230,12 @@ st.markdown("""
         color: #0B1220 !important;
     }
 
-    /* Centered Content Wrapper (Max-width 1050px) */
-    .block-container {
-        padding-top: 0.6rem !important;
-        padding-bottom: 2rem !important;
-        padding-left: 1.5rem !important;
-        padding-right: 1.5rem !important;
-        max-width: 1050px !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-        overflow-x: hidden !important;
-    }
-
     /* Streamlit Bordered Container Styling (Dark Navy Cards with Blue Borders) */
     [data-testid="stVerticalBlockBorderWrapper"] > div {
         background-color: #111D31 !important;
         border: 1px solid #263B59 !important;
         border-radius: 12px !important;
-        padding: 18px 24px !important;
+        padding: 18px 22px !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
     }
 
@@ -233,8 +266,8 @@ st.markdown("""
         border: 1px solid #263B59 !important;
         color: #CBD5E1 !important;
         border-radius: 9999px !important;
-        padding: 4px 14px !important;
-        font-size: 0.83rem !important;
+        padding: 4px 13px !important;
+        font-size: 0.82rem !important;
         font-weight: 500 !important;
         box-shadow: none !important;
         white-space: nowrap !important;
@@ -247,7 +280,7 @@ st.markdown("""
     button[kind="pills"] p {
         white-space: nowrap !important;
         overflow: visible !important;
-        font-size: 0.83rem !important;
+        font-size: 0.82rem !important;
         color: #CBD5E1 !important;
     }
     [data-testid="stPills"] button:hover,
@@ -304,7 +337,7 @@ st.markdown("""
         color: #0B1220 !important;
         border-radius: 8px !important;
         padding: 8px 22px !important;
-        font-size: 0.90rem !important;
+        font-size: 0.88rem !important;
         font-weight: 700 !important;
         box-shadow: 0 1px 4px rgba(145, 201, 255, 0.25) !important;
         white-space: nowrap !important;
@@ -339,7 +372,7 @@ st.markdown("""
         color: #CBD5E1 !important;
         border-radius: 9999px !important;
         padding: 3px 13px !important;
-        font-size: 0.82rem !important;
+        font-size: 0.80rem !important;
         font-weight: 500 !important;
         height: auto !important;
         min-height: 28px !important;
@@ -355,7 +388,7 @@ st.markdown("""
     div[data-testid="stButton"].try-pill button p {
         white-space: nowrap !important;
         overflow: visible !important;
-        font-size: 0.82rem !important;
+        font-size: 0.80rem !important;
         color: #CBD5E1 !important;
     }
     div[data-testid="stButton"].soft-btn button:hover,
@@ -397,7 +430,7 @@ st.markdown("""
         color: #CBD5E1 !important;
         border-radius: 9999px !important;
         padding: 2px 10px !important;
-        font-size: 0.82rem !important;
+        font-size: 0.80rem !important;
         font-weight: 500 !important;
         height: 27px !important;
         min-height: 27px !important;
@@ -411,7 +444,7 @@ st.markdown("""
         transition: all 0.15s ease !important;
     }
     div[data-testid="stButton"].query-chip-btn button p {
-        font-size: 0.82rem !important;
+        font-size: 0.80rem !important;
         margin: 0 !important;
         color: #CBD5E1 !important;
         white-space: nowrap !important;
@@ -434,7 +467,7 @@ st.markdown("""
         border-radius: 8px !important;
         border: 1px solid #263B59 !important;
         background-color: #17243A !important;
-        font-size: 0.86rem !important;
+        font-size: 0.85rem !important;
         padding: 8px 12px !important;
         color: #F1F5F9 !important;
     }
@@ -453,7 +486,7 @@ st.markdown("""
         color: #94A3B8 !important;
         border: none !important;
         font-weight: 500 !important;
-        font-size: 0.85rem !important;
+        font-size: 0.84rem !important;
     }
     div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
         color: #91C9FF !important;
@@ -528,14 +561,14 @@ if "prediction_result" not in st.session_state:
 
 
 # =====================================================================
-# 1. FIXED LEFT SIDEBAR (186px Fixed Layout)
+# 1. FIXED LEFT SIDEBAR (167px Fixed Layout)
 # =====================================================================
 with st.sidebar:
-    # MediPredict Branding at top of sidebar (14px top padding)
+    # MediPredict Branding at top of sidebar
     st.markdown("""
-    <div style="display: flex; align-items: center; gap: 8px; padding: 2px 2px 14px 2px;">
-        <div style="width: 28px; height: 28px; background-color: #91C9FF; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 4px 14px 4px;">
+        <div style="width: 26px; height: 26px; background-color: #91C9FF; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                 <line x1="12" y1="11" x2="12" y2="17"></line>
@@ -543,8 +576,8 @@ with st.sidebar:
             </svg>
         </div>
         <div>
-            <div style="font-size: 0.98rem; font-weight: 800; color: #F1F5F9; line-height: 1.1; letter-spacing: -0.3px;">MediPredict</div>
-            <div style="font-size: 0.68rem; color: #94A3B8; font-weight: 500;">Clinical ML</div>
+            <div style="font-size: 0.92rem; font-weight: 800; color: #F1F5F9; line-height: 1.1; letter-spacing: -0.3px;">MediPredict</div>
+            <div style="font-size: 0.65rem; color: #94A3B8; font-weight: 500; margin-top: 1px;">Clinical ML</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -552,7 +585,7 @@ with st.sidebar:
     # Sidebar Navigation Menu Items with Material Outline Icons
     NAV_ITEMS = [
         ("Overview", "Overview", ":material/home:"),
-        ("Symptom Predictor", "Predictor", ":material/medical_services:"),
+        ("Symptom Predictor", "Predictor", ":material/biotech:"),
         ("Data Analytics", "Analytics", ":material/table_chart:"),
         ("Model Performance", "Models", ":material/trending_up:"),
         ("About Project", "About", ":material/info:")
@@ -565,19 +598,19 @@ with st.sidebar:
             st.session_state.nav_page = page_key
             st.rerun()
 
-    # Active Model Card at bottom of sidebar (anchored via margin-top: auto)
+    # Active Model Card at bottom of sidebar (with 21px side margins from outer sidebar)
     acc_val = f"{model_meta.get('metrics', {}).get('Accuracy', 0.931) * 100:.1f}%" if model_meta else "93.1%"
     model_title = model_meta.get('best_model', 'Linear SVM') if model_meta else 'Linear SVM'
     num_classes = model_meta.get('num_classes', 36) if model_meta else 36
 
     st.markdown(f"""
-    <div style="background-color: #17243A; border: 1px solid #263B59; border-radius: 9px; padding: 10px 12px; margin-top: auto; margin-bottom: 4px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-            <span style="font-size: 0.68rem; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Active Model</span>
+    <div class="sidebar-active-model-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+            <span style="font-size: 0.68rem; color: #94A3B8; font-weight: 500;">Active Model</span>
             <span style="width: 6px; height: 6px; border-radius: 50%; background-color: #91C9FF; display: inline-block;"></span>
         </div>
-        <div style="font-size: 0.94rem; font-weight: 800; color: #F1F5F9; line-height: 1.15;">{model_title}</div>
-        <div style="font-size: 0.74rem; color: #91C9FF; font-weight: 500; margin-top: 2px;">{acc_val} · {num_classes} Classes</div>
+        <div style="font-size: 0.88rem; font-weight: 700; color: #F1F5F9; line-height: 1.15; white-space: nowrap;">{model_title}</div>
+        <div style="font-size: 0.68rem; color: #91C9FF; font-weight: 500; margin-top: 3px; white-space: nowrap; letter-spacing: -0.2px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">{acc_val} · {num_classes} Classes</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -595,8 +628,8 @@ PAGE_BREADCRUMBS = {
 current_subpage = PAGE_BREADCRUMBS.get(st.session_state.nav_page, "Symptom Predictor")
 
 st.markdown(f"""
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0 14px 0; margin-bottom: 16px; border-bottom: 1px solid #1E2D4A;">
-    <div style="font-size: 0.85rem; font-weight: 500; color: #94A3B8; display: flex; align-items: center; gap: 7px;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 0 12px 0; margin-bottom: 16px; border-bottom: 1px solid #1E2D4A;">
+    <div style="font-size: 0.84rem; font-weight: 500; color: #94A3B8; display: flex; align-items: center; gap: 7px;">
         <span style="color: #64748B;">MediPredict</span>
         <span style="color: #475569;">/</span>
         <span style="color: #CBD5E1; font-weight: 600;">{current_subpage}</span>
@@ -615,20 +648,20 @@ st.markdown(f"""
 if st.session_state.nav_page == "Predictor":
 
     # --- Hero Header: Title & Try-Case Action Bar ---
-    col_hero_left, col_hero_right = st.columns([3.2, 2.6], vertical_alignment="center")
+    col_hero_left, col_hero_right = st.columns([3.3, 2.5], vertical_alignment="center")
 
     with col_hero_left:
         st.markdown("""
         <div>
-            <div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9; margin: 0; letter-spacing: -0.4px; line-height: 1.2;">Symptom Predictor</div>
-            <div style="font-size: 0.88rem; color: #94A3B8; margin-top: 4px; margin-bottom: 14px;">Select symptoms below and run prediction to view differential results.</div>
+            <div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9; margin: 0; letter-spacing: -0.4px; line-height: 1.2;">Symptom Predictor</div>
+            <div style="font-size: 0.86rem; color: #94A3B8; margin-top: 3px; margin-bottom: 14px;">Select symptoms below and run prediction to view differential results.</div>
         </div>
         """, unsafe_allow_html=True)
 
     with col_hero_right:
         c_try_txt, c_t1, c_t2, c_t3 = st.columns([0.8, 1.6, 1.1, 1.1], vertical_alignment="center")
         with c_try_txt:
-            st.markdown("<div style='text-align: right; color: #94A3B8; font-size: 0.82rem; font-weight: 500; padding-right: 2px;'>Try case:</div>", unsafe_allow_html=True)
+            st.markdown("<div style='text-align: right; color: #94A3B8; font-size: 0.80rem; font-weight: 500; padding-right: 2px;'>Try case:</div>", unsafe_allow_html=True)
         with c_t1:
             st.markdown('<div class="try-pill">', unsafe_allow_html=True)
             if st.button("Respiratory", key="try_case_resp"):
@@ -662,7 +695,7 @@ if st.session_state.nav_page == "Predictor":
         # Card Header: Title + Reset Button
         c_head_title, c_head_reset = st.columns([5, 1], vertical_alignment="center")
         with c_head_title:
-            st.markdown('<div style="font-size: 1.12rem; font-weight: 700; color: #F1F5F9;">Clinical Symptoms</div>', unsafe_allow_html=True)
+            st.markdown('<div style="font-size: 1.10rem; font-weight: 700; color: #F1F5F9;">Clinical Symptoms</div>', unsafe_allow_html=True)
         with c_head_reset:
             st.markdown('<div class="soft-btn" style="text-align: right;">', unsafe_allow_html=True)
             if st.button("Reset", key="reset_clinical_symptoms"):
@@ -709,7 +742,7 @@ if st.session_state.nav_page == "Predictor":
             st.rerun()
 
         # Additional Notes Text Input
-        st.markdown('<div style="font-size: 0.82rem; font-weight: 500; color: #A8B8CC; margin-top: 12px; margin-bottom: 4px;">Additional Notes</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size: 0.82rem; font-weight: 500; color: #A8B8CC; margin-top: 10px; margin-bottom: 4px;">Additional Notes</div>', unsafe_allow_html=True)
         typed_notes = st.text_input(
             "Additional Notes Input",
             value=st.session_state.additional_notes,
@@ -749,7 +782,7 @@ if st.session_state.nav_page == "Predictor":
 
         with c_btn_box:
             st.markdown('<div class="run-btn" style="text-align: right;">', unsafe_allow_html=True)
-            if st.button("Run Prediction", key="run_prediction_main", type="primary", icon=":material/medical_services:"):
+            if st.button("Run Prediction", key="run_prediction_main", type="primary", icon=":material/biotech:"):
                 active_query_items = list(st.session_state.selected_symptoms)
                 if st.session_state.additional_notes.strip():
                     active_query_items.append(st.session_state.additional_notes.strip())
@@ -768,7 +801,7 @@ if st.session_state.nav_page == "Predictor":
         st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
         c_res_head, c_res_clr = st.columns([4, 1], vertical_alignment="center")
         with c_res_head:
-            st.markdown('<div style="font-size: 1.12rem; font-weight: 700; color: #F1F5F9;">Prediction Results</div>', unsafe_allow_html=True)
+            st.markdown('<div style="font-size: 1.10rem; font-weight: 700; color: #F1F5F9;">Prediction Results</div>', unsafe_allow_html=True)
         with c_res_clr:
             st.markdown('<div class="soft-btn" style="text-align: right;">', unsafe_allow_html=True)
             if st.button("Clear Results", key="clear_pred_results"):
@@ -788,12 +821,12 @@ if st.session_state.nav_page == "Predictor":
             diag_explanation = res.get('diagnostic_note', "Low separation across respiratory classes — add more symptoms for higher precision.")
 
             # Calculate SVG circular gauge
-            radius = 36
+            radius = 35
             circumference = 2 * 3.14159265 * radius
             dash_offset = circumference * (1.0 - (confidence_pct / 100.0))
 
             svg_donut = (
-                f'<svg width="74" height="74" viewBox="0 0 100 100">'
+                f'<svg width="72" height="72" viewBox="0 0 100 100">'
                 f'<circle cx="50" cy="50" r="{radius}" stroke="#17243A" stroke-width="7" fill="none" />'
                 f'<circle cx="50" cy="50" r="{radius}" stroke="#91C9FF" stroke-width="7" fill="none" '
                 f'stroke-dasharray="{circumference:.2f}" stroke-dashoffset="{dash_offset:.2f}" stroke-linecap="round" '
@@ -804,10 +837,10 @@ if st.session_state.nav_page == "Predictor":
 
             # Primary Predicted Category Box - DARK NAVY (#111D31) WITH BLUE BORDER (#263B59)
             primary_card_html = (
-                f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; margin-top: 8px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
+                f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; margin-top: 8px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
                 f'<div>'
                 f'<div style="font-size: 0.70rem; font-weight: 700; color: #91C9FF; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px;">PRIMARY PREDICTED CATEGORY</div>'
-                f'<div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9; margin: 0 0 4px 0; line-height: 1.15;">{disease_pred}</div>'
+                f'<div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9; margin: 0 0 4px 0; line-height: 1.15;">{disease_pred}</div>'
                 f'<div style="font-size: 0.84rem; color: #94A3B8; margin: 0;">{diag_explanation}</div>'
                 f'</div>'
                 f'<div style="flex-shrink: 0; margin-left: 18px;">'
@@ -828,7 +861,7 @@ if st.session_state.nav_page == "Predictor":
                     c_prob = diff['probability']
                     bar_w = min(c_prob * 3.5, 100)
                     diff_rows_parts.append(
-                        f'<div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem; font-weight: 500; color: #CBD5E1; margin-bottom: 3px;">'
+                        f'<div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 500; color: #CBD5E1; margin-bottom: 3px;">'
                         f'<span>{c_name}</span>'
                         f'<span style="color: #91C9FF; font-weight: 600;">{c_prob}%</span>'
                         f'</div>'
@@ -839,10 +872,10 @@ if st.session_state.nav_page == "Predictor":
                 diff_rows_html = "".join(diff_rows_parts)
 
                 diff_card_html = (
-                    f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 22px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
+                    f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 20px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
                     f'<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">'
-                    f'<span style="font-size: 0.94rem; font-weight: 700; color: #F1F5F9;">Differential Candidates</span>'
-                    f'<span style="font-size: 0.80rem; color: #94A3B8; font-weight: 500;">Top 3 of 36</span>'
+                    f'<span style="font-size: 0.92rem; font-weight: 700; color: #F1F5F9;">Differential Candidates</span>'
+                    f'<span style="font-size: 0.78rem; color: #94A3B8; font-weight: 500;">Top 3 of 36</span>'
                     f'</div>'
                     f'{diff_rows_html}'
                     f'</div>'
@@ -853,17 +886,17 @@ if st.session_state.nav_page == "Predictor":
                 tokens = res.get('matched_vocabulary', ['cough', 'fever'])
                 if tokens:
                     tokens_chips_html = "".join([
-                        f'<span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: #17243A; border: 1px solid #263B59; border-radius: 9999px; font-size: 0.82rem; font-weight: 500; color: #CBD5E1;">'
+                        f'<span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: #17243A; border: 1px solid #263B59; border-radius: 9999px; font-size: 0.80rem; font-weight: 500; color: #CBD5E1;">'
                         f'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#91C9FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> '
                         f'{t.lower()}</span>'
                         for t in tokens
                     ])
                 else:
-                    tokens_chips_html = '<span style="color: #64748B; font-size: 0.82rem;">No matched vocabulary tokens</span>'
+                    tokens_chips_html = '<span style="color: #64748B; font-size: 0.80rem;">No matched vocabulary tokens</span>'
 
                 toks_card_html = (
-                    f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 22px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
-                    f'<div style="font-size: 0.74rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">'
+                    f'<div style="background-color: #111D31; border: 1px solid #263B59; border-radius: 12px; padding: 18px 20px; height: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);">'
+                    f'<div style="font-size: 0.72rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">'
                     f'TF-IDF MATCHED TOKENS'
                     f'</div>'
                     f'<div style="display: flex; flex-wrap: wrap; gap: 8px;">'
@@ -887,28 +920,28 @@ if st.session_state.nav_page == "Predictor":
 # 4. PAGE CONTENT: OVERVIEW
 # =====================================================================
 elif st.session_state.nav_page == "Overview":
-    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9;">MediPredict AI — Clinical Overview</div>', unsafe_allow_html=True)
-    st.markdown('<div style="font-size: 0.88rem; color: #94A3B8; margin-bottom: 16px;">Machine Learning-Based Symptom Classification & Diagnostic Support System</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9;">MediPredict AI — Clinical Overview</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.86rem; color: #94A3B8; margin-bottom: 16px;">Machine Learning-Based Symptom Classification & Diagnostic Support System</div>', unsafe_allow_html=True)
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         with st.container(border=True):
-            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">CLEANED DATA</div><div style="font-size: 1.75rem; font-weight: 800; color: #91C9FF;">238</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">CLEANED DATA</div><div style="font-size: 1.70rem; font-weight: 800; color: #91C9FF;">238</div></div>', unsafe_allow_html=True)
     with c2:
         with st.container(border=True):
-            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">DISEASE CLASSES</div><div style="font-size: 1.75rem; font-weight: 800; color: #91C9FF;">36</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">DISEASE CLASSES</div><div style="font-size: 1.70rem; font-weight: 800; color: #91C9FF;">36</div></div>', unsafe_allow_html=True)
     with c3:
         with st.container(border=True):
-            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">TEST ACCURACY</div><div style="font-size: 1.75rem; font-weight: 800; color: #91C9FF;">93.1%</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">TEST ACCURACY</div><div style="font-size: 1.70rem; font-weight: 800; color: #91C9FF;">93.1%</div></div>', unsafe_allow_html=True)
     with c4:
         with st.container(border=True):
-            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">BEST MODEL</div><div style="font-size: 1.20rem; font-weight: 800; color: #91C9FF; padding-top: 5px;">Linear SVM</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="text-align: center;"><div style="color: #94A3B8; font-size: 0.72rem; font-weight: 700;">BEST MODEL</div><div style="font-size: 1.15rem; font-weight: 800; color: #91C9FF; padding-top: 5px;">Linear SVM</div></div>', unsafe_allow_html=True)
 
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
     with st.container(border=True):
-        st.markdown('<h3 style="color: #F1F5F9; font-size: 1.15rem; margin-top: 0;">🎯 System Architecture & Pipeline Workflow</h3>', unsafe_allow_html=True)
+        st.markdown('<h3 style="color: #F1F5F9; font-size: 1.10rem; margin-top: 0;">🎯 System Architecture & Pipeline Workflow</h3>', unsafe_allow_html=True)
         st.markdown("""
-        <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.88rem;">
+        <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.86rem;">
             <b>MediPredict AI</b> implements an authentic text-classification machine learning pipeline:
             <ol style="margin-top: 8px;">
                 <li><b>Data Cleaning & Line Repair:</b> Automatically resolves wrapped rows, malformed quotes, and spelling typos across 287 records.</li>
@@ -931,8 +964,8 @@ elif st.session_state.nav_page == "Overview":
 # 5. PAGE CONTENT: DATA ANALYTICS
 # =====================================================================
 elif st.session_state.nav_page == "Analytics":
-    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9;">Clinical Data Analytics & Dataset Audit</div>', unsafe_allow_html=True)
-    st.markdown('<div style="font-size: 0.88rem; color: #94A3B8; margin-bottom: 16px;">Exploratory visualizations and quality audit of the medical training data.</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9;">Clinical Data Analytics & Dataset Audit</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.86rem; color: #94A3B8; margin-bottom: 16px;">Exploratory visualizations and quality audit of the medical training data.</div>', unsafe_allow_html=True)
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "📈 Disease Distribution",
@@ -984,8 +1017,8 @@ elif st.session_state.nav_page == "Analytics":
 # 6. PAGE CONTENT: MODEL PERFORMANCE
 # =====================================================================
 elif st.session_state.nav_page == "Models":
-    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9;">Machine Learning Model Performance</div>', unsafe_allow_html=True)
-    st.markdown('<div style="font-size: 0.88rem; color: #94A3B8; margin-bottom: 16px;">Rigorous benchmark of Linear SVM, Multinomial Naive Bayes, and Logistic Regression.</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9;">Machine Learning Model Performance</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.86rem; color: #94A3B8; margin-bottom: 16px;">Rigorous benchmark of Linear SVM, Multinomial Naive Bayes, and Logistic Regression.</div>', unsafe_allow_html=True)
 
     with st.container(border=True):
         if model_meta and 'all_model_results' in model_meta:
@@ -1007,7 +1040,7 @@ elif st.session_state.nav_page == "Models":
     with st.container(border=True):
         st.markdown("""
         <h4 style="color: #91C9FF; margin-top: 0; font-size: 1.05rem;">Why Linear Support Vector Machine Was Selected:</h4>
-        <ul style="color: #CBD5E1; line-height: 1.6; font-size: 0.88rem;">
+        <ul style="color: #CBD5E1; line-height: 1.6; font-size: 0.86rem;">
             <li><b>High-Dimensional Sparsity Handling:</b> TF-IDF symptom spaces are high-dimensional and sparse. Linear SVM finds the optimal maximum-margin hyperplane.</li>
             <li><b>Superior Macro F1-Score (0.8411 vs 0.6630):</b> Naive Bayes assumes independent symptom probabilities, which fails when symptoms co-occur naturally (e.g. fever with chills).</li>
             <li><b>Effective Regularization:</b> L2 penalty prevents over-fitting on small sample sizes.</li>
@@ -1019,15 +1052,15 @@ elif st.session_state.nav_page == "Models":
 # 7. PAGE CONTENT: ABOUT PROJECT
 # =====================================================================
 elif st.session_state.nav_page == "About":
-    st.markdown('<div style="font-size: 1.85rem; font-weight: 800; color: #F1F5F9;">About MediPredict AI</div>', unsafe_allow_html=True)
-    st.markdown('<div style="font-size: 0.88rem; color: #94A3B8; margin-bottom: 16px;">Project documentation and internship mentor defense guide.</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 1.80rem; font-weight: 800; color: #F1F5F9;">About MediPredict AI</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size: 0.86rem; color: #94A3B8; margin-bottom: 16px;">Project documentation and internship mentor defense guide.</div>', unsafe_allow_html=True)
 
     col_a1, col_a2 = st.columns(2)
     with col_a1:
         with st.container(border=True):
             st.markdown('<h4 style="color: #F1F5F9; font-size: 1.05rem;">🎯 Project Objectives</h4>', unsafe_allow_html=True)
             st.markdown("""
-            <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.88rem;">
+            <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.86rem;">
                 <ul>
                     <li>Develop a supervised text-classification pipeline mapping symptoms to disease categories.</li>
                     <li>Implement robust automated data cleaning and PII removal.</li>
@@ -1038,7 +1071,7 @@ elif st.session_state.nav_page == "About":
             """, unsafe_allow_html=True)
             st.markdown('<h4 style="color: #F1F5F9; margin-top: 12px; font-size: 1.05rem;">🛠️ Technologies Used</h4>', unsafe_allow_html=True)
             st.markdown("""
-            <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.88rem;">
+            <div style="color: #CBD5E1; line-height: 1.6; font-size: 0.86rem;">
                 <ul>
                     <li><b>Python 3.14:</b> Core language</li>
                     <li><b>Scikit-learn:</b> TF-IDF Vectorizer & ML Classifiers</li>
@@ -1052,12 +1085,12 @@ elif st.session_state.nav_page == "About":
     with col_a2:
         with st.container(border=True):
             st.markdown('<h4 style="color: #F1F5F9; font-size: 1.05rem;">🎓 Mentor Defense Q&A</h4>', unsafe_allow_html=True)
-            st.markdown('<b style="color: #F1F5F9; font-size: 0.88rem;">Q: Why not use Deep Learning?</b>', unsafe_allow_html=True)
-            st.markdown('<div style="color: #94A3B8; font-size: 0.84rem; margin-bottom: 10px;">A: On small datasets under 500 records, deep learning severely overfits. Linear SVM with TF-IDF provides convex global convergence and high interpretability.</div>', unsafe_allow_html=True)
-            st.markdown('<b style="color: #F1F5F9; font-size: 0.88rem;">Q: Why Macro F1 instead of Accuracy?</b>', unsafe_allow_html=True)
-            st.markdown('<div style="color: #94A3B8; font-size: 0.84rem; margin-bottom: 10px;">A: Due to class imbalance (Gastroenteritis has 20 records; 6 classes have 1 record), Macro F1 treats all classes with equal weighting.</div>', unsafe_allow_html=True)
-            st.markdown('<b style="color: #F1F5F9; font-size: 0.88rem;">Q: What are the clinical limitations?</b>', unsafe_allow_html=True)
-            st.markdown('<div style="color: #94A3B8; font-size: 0.84rem;">A: Clinical symptoms alone cannot provide a definitive diagnosis. Real medical practice requires blood panels, vital signs, and physical exams.</div>', unsafe_allow_html=True)
+            st.markdown('<b style="color: #F1F5F9; font-size: 0.86rem;">Q: Why not use Deep Learning?</b>', unsafe_allow_html=True)
+            st.markdown('<div style="color: #94A3B8; font-size: 0.82rem; margin-bottom: 10px;">A: On small datasets under 500 records, deep learning severely overfits. Linear SVM with TF-IDF provides convex global convergence and high interpretability.</div>', unsafe_allow_html=True)
+            st.markdown('<b style="color: #F1F5F9; font-size: 0.86rem;">Q: Why Macro F1 instead of Accuracy?</b>', unsafe_allow_html=True)
+            st.markdown('<div style="color: #94A3B8; font-size: 0.82rem; margin-bottom: 10px;">A: Due to class imbalance (Gastroenteritis has 20 records; 6 classes have 1 record), Macro F1 treats all classes with equal weighting.</div>', unsafe_allow_html=True)
+            st.markdown('<b style="color: #F1F5F9; font-size: 0.86rem;">Q: What are the clinical limitations?</b>', unsafe_allow_html=True)
+            st.markdown('<div style="color: #94A3B8; font-size: 0.82rem;">A: Clinical symptoms alone cannot provide a definitive diagnosis. Real medical practice requires blood panels, vital signs, and physical exams.</div>', unsafe_allow_html=True)
 
 
 # =====================================================================
